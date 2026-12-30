@@ -1,10 +1,10 @@
-# OptoLink-Agent：光电前端设计-体检闭环
+# OptoLint-CLI：光电前端设计-体检闭环
 
 > 版本：v0.1（开发中）
 >
 > 参赛话题：#嘉立创EDA AI生态热身赛
 
-OptoLink-Agent 是一个面向光电前端电路的 AI Agent 工具（规划中），目标是把「提出光电前端设计需求 → 生成/导入嘉立创 EDA 工程 → 自动体检 → 给出修改建议 → 复验」做成一个可复现的闭环。本文档为 v0.1 立项说明，未实现的功能均明确标注为「规划中」，不代表当前已可用。
+OptoLint-CLI 是一个面向光电前端电路的 AI Agent 工具（规划中），目标是把「提出光电前端设计需求 → 生成/导入嘉立创 EDA 工程 → 自动体检 → 给出修改建议 → 复验」做成一个可复现的闭环。本文档为 v0.1 立项说明，未实现的功能均明确标注为「规划中」，不代表当前已可用。
 
 ## 目标用户与使用场景
 
@@ -39,7 +39,7 @@ OptoLink-Agent 是一个面向光电前端电路的 AI Agent 工具（规划中�
 ```bash
 # 规划中：克隆仓库
 git clone <仓库地址>
-cd OptoLink-Agent
+cd OptoLint-CLI
 
 # 规划中：安装依赖（Python 环境，版本要求待定）
 pip install -r requirements.txt
