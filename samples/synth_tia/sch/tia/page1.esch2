@@ -1,0 +1,11 @@
+{"type":"DOCHEAD","ticket":1,"id":"0000000000000001"}||{"docType":"SCH_PAGE","name":"page1"}|
+{"type":"COMPONENT","ticket":2,"id":"00000000000000a1"}||{"partId":"SYNTH-TIA-AMP.1","x":100,"y":200,"rotation":0,"isMirror":false}|
+{"type":"ATTR","ticket":3,"id":"00000000000000a2"}||{"parentId":"00000000000000a1","key":"Designator","value":"U1"}|
+{"type":"ATTR","ticket":4,"id":"00000000000000a3"}||{"parentId":"00000000000000a1","key":"Manufacturer Part","value":"SYNTH-TIA-AMP"}|
+{"type":"COMPONENT","ticket":5,"id":"00000000000000b1"}||{"partId":"SYNTH-PHOTODIODE.1","x":300,"y":200,"rotation":90,"isMirror":false}|
+{"type":"ATTR","ticket":6,"id":"00000000000000b2"}||{"parentId":"00000000000000b1","key":"Designator","value":"D1"}|
+{"type":"ATTR","ticket":7,"id":"00000000000000b3"}||{"parentId":"00000000000000b1","key":"Manufacturer Part","value":"SYNTH-PHOTODIODE"}|
+{"type":"COMPONENT","ticket":8,"id":"00000000000000c1"}||{"partId":"0603WAF1001T5E.1","x":200,"y":320,"rotation":0,"isMirror":false}|
+{"type":"ATTR","ticket":9,"id":"00000000000000c2"}||{"parentId":"00000000000000c1","key":"Designator","value":"R1"}|
+{"type":"ATTR","ticket":10,"id":"00000000000000c3"}||{"parentId":"00000000000000c1","key":"Value","value":"100k"}|
+THIS-LINE-IS-INTENTIONALLY-BROKEN
