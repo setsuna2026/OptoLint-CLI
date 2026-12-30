@@ -1,21 +1,27 @@
 """LED串电流/限流电阻功耗降额:check(components,nets,params)->告警list,无问题[]。components=loader格式(refdes/model/attrs);nets={name:[refdes]}或[{name,pins}]。
-params:supply_voltage_v/led_vf_v/led_if_max_a/resistor_power_w/derating_factor;attrs可覆盖Vf/If_max/阻值/功率,单位串可解析(20mA/4.7kΩ)。I=(Vcc-n·Vf)/R,P=I²R。
-降额默认50%只是本项目工程阈值,不是通用标准;NASA EEE-INST-002对贴片膜电阻给功率系数0.6(电压0.8),且仅在温度≤T1时成立,高于T1须按曲线线性降额,本规则未建温度轴。"""
+params:supply_voltage_v/led_vf_v/led_if_max_a/resistor_power_w/derating_factor;attrs可覆盖Vf/If_max/阻值/功率,单位串可解析(20mA/4.7kΩ)。I=(Vcc-n·Vf)/R,P=I²R。降额默认50%只是本项目工程阈值,不是通用标准;NASA EEE-INST-002对贴片膜电阻给功率系数0.6(电压0.8),且仅在温度≤T1时成立,高于T1须按曲线线性降额,本规则未建温度轴。"""
 import re; from rules._inputs import as_text, component_list, mapping, net_list, net_pins, number, part_text
-POWER = {"GND", "VCC", "VDD", "VSS", "AGND", "DGND", "PGND", "EARTH"}
+# 电源/地网不连通并查集:含 VCC_3V3/VCC_ISO/GND_ISO/VIN_5V 类带后缀网名(WO-B56,
+# 口径同 r_guard_ring._PWR);LED_A/OPTO_ANODE 等信号网不匹配。
+POWER = re.compile(r"^(GND|AGND|DGND|PGND|VCC|VDD|AVDD|DVDD|VSS|VBAT|VBUS|VUSB|VSYS|VIN|VOUT|EARTH|3V3|5V|1V8|\d+V\d*|V\d+V\d*)([_+\-/].*)?$", re.I); _PD = re.compile(r"photodiode|photo[_-]?diode|光电二极管|\bBPW\d", re.I)
 def _num(v, kind=""):
     if isinstance(v, (int, float)): return number(v)
     m = re.match(r"\s*([0-9]*\.?[0-9]+)\s*([a-zA-ZΩ]*)", v) if isinstance(v, str) else None
     if not m: return None
-    scale = {"ma": 1e-3, "ua": 1e-6, "mv": 1e-3, "mw": 1e-3, "k": 1e3, "kω": 1e3, "kohm": 1e3, "m": 1e6 if kind == "r" else 1e-3, "mω": 1e6}
-    return number(m.group(1), scale=scale.get(m.group(2).lower(), 1.0))
+    return number(m.group(1), scale={"ma": 1e-3, "ua": 1e-6, "mv": 1e-3, "mw": 1e-3, "k": 1e3, "kω": 1e3, "kohm": 1e3, "m": 1e6 if kind == "r" else 1e-3, "mω": 1e6}.get(m.group(2).lower(), 1.0))
 def _get(src, keys, kind=""):
     low = {as_text(k).lower(): v for k, v in mapping(src).items()}; return next((x for k in keys if (x := _num(low.get(k), kind)) is not None), None)
 def _is_led(c):
-    # 连接器/IC/阻容位号不算LED串(OLED连接器J2曾误报);LED/D位号或型号明示LED才算。
-    ref = str(c.get("refdes") or "").upper()
-    if re.match(r"(J|CN|U|R|C|L|Q)\d", ref): return False
-    return bool(re.match(r"(LED|D)\d", ref)) or "led" in part_text(c, "model", attr_keys=True).lower() or _get(c.get("attrs"), ("vf", "vf_v", "forward_voltage")) is not None
+    # 连接器/IC/阻容位号不算LED串(OLED连接器J2曾误报)。WO-B56:仅D位号不足以
+    # 区分LED/PD/普通二极管(B48口径),须LED位号或型号/属性明示LED/发光二极管/Vf;
+    # 明示PD(photodiode/光电二极管/BPW系)永不入LED组。认不出=D位号走skipped非clean。
+    ref, text = str(c.get("refdes") or "").upper(), part_text(c, "kind", "type", "model", "role", attr_keys=True)
+    return not re.match(r"(J|CN|U|R|C|L|Q)\d", ref) and not _PD.search(text) and (bool(re.match(r"LED\d", ref)) or "led" in text.lower() or "发光二极管" in text or _get(c.get("attrs"), ("vf", "vf_v", "forward_voltage")) is not None)
+def _ohms(c):
+    # 阻值:attrs Value/Resistance优先,型号次之;嘉立创导出常只在Description文本
+    # "Resistance:330Ω"(WO-B56),最后从描述类属性抽,抽不到仍None报缺参不猜。
+    v = _get(c.get("attrs"), ("resistance", "resistance_ohm", "value", "值"), "r") or _num(c.get("model"), "r")
+    return v if v is not None else next((_num(m.group(1), "r") for raw in mapping(c.get("attrs")).values() if isinstance(raw, str) and (m := re.search(r"(?:Resistance|电阻值?)\s*[:：]\s*([0-9]*\.?[0-9]+\s*(?:[kKmM]?Ω|kohm|ohm)?)", raw))), None)
 def _groups(comps, nets):
     # 非电源网连成串联组，电源或地不连通，避免并联支路并组。
     parent = {c["refdes"]: c["refdes"] for c in comps if c.get("refdes")}
@@ -26,11 +32,9 @@ def _groups(comps, nets):
     for net in net_list(nets):
         name = net.get("name") or net.get("net"); refs = [p["refdes"] for p in net_pins(net) if p["refdes"] in parent]
         net_of.update({r: name for r in refs if r not in net_of})
-        if refs and str(name).upper() not in POWER and not str(name).startswith(("+", "-")):
+        if refs and not POWER.match(str(name or "")) and not str(name).startswith(("+", "-")):
             for r in refs[1:]: parent[find(r)] = find(refs[0])
-    out = {}
-    for c in comps:
-        if c.get("refdes"): out.setdefault(find(c["refdes"]), []).append(c)
+    out = {}; [out.setdefault(find(c["refdes"]), []).append(c) for c in comps if c.get("refdes")]
     return list(out.values()), net_of
 def check_with_state(components, nets, params=None):
     params, alerts, skips, led_groups = mapping(params), [], [], 0; groups, net_of = _groups(component_list(components), nets)
@@ -44,7 +48,7 @@ def check_with_state(components, nets, params=None):
         res = [c for c in g if str(c.get("refdes", "")).upper().startswith("R")]; vcc = _get(params, ("supply_voltage_v", "vcc_v", "vsupply_v", "voltage_v"))
         vf = [_get(c.get("attrs"), ("vf", "vf_v", "forward_voltage")) or _get(params, ("led_vf_v", "vf_v", "vf")) for c in leds]
         ifs = [_get(c.get("attrs"), ("if_max", "if_max_a", "max_current")) or _get(params, ("led_if_max_a", "if_max_a", "if_max")) for c in leds]
-        ohms = [(c, _get(c.get("attrs"), ("resistance", "resistance_ohm", "value", "值"), "r") or _num(c.get("model"), "r")) for c in res]
+        ohms = [(c, _ohms(c)) for c in res]  # 阻值含Description抽取
         # 零阻值不能作分母，负阻值也不能与同串的正电阻相抵。
         if vcc is None or None in vf or None in ifs or not ohms or any(r is None or r <= 0 for _, r in ohms):
             add("warning", "LED_PARAMS_MISSING", leds[0]["refdes"], "LED串供电/Vf/If额定/限流电阻值缺失或无效,无法核电流"); continue

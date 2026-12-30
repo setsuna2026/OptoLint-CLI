@@ -57,18 +57,18 @@ python3 cli/optolint.py lint samples/real_eprj3/opto_tia_demo \
 | 板 | 规则 | 无 params | 带示例 params | 说明 |
 |---|---|---|---|---|
 | opto | `r_keepout` | skipped `KEEPOUT_NO_RECT` | **triggered**，7 条 `KEEPOUT_TRACE` error | 假设光窗内无元件（D1 已豁免），但 7 段 PCB 走线穿窗（TIA_OUT/PD_IN_N/GND×3/VCC_3V3/ISO_OUT 的水平干线压过 D1 所在行 y=−10.16mm）。该演示板布局时未预留光窗，结果合理；去掉豁免则多 1 条 `KEEPOUT_COMPONENT`（D1 本身） |
-| opto | `r_led_current` | skipped `LED_NO_SIGNOFF_PARAMS` | **triggered**，1 条 `LED_PARAMS_MISSING` warning | params 格式足够、门控已开，但算不出电流：① D1（BPW34 光电二极管）因 D 位号被误分进 LED 组（组为 D1,D2）；② 分组按非电源网并查集整板并成一组（`VCC_3V3` 不在规则电源网名集合内），组内电阻含 R1/R3/R4；③ 电阻值只在 Description `Resistance:330Ω` 文本里、attrs 无 `Value`，R2 型号 `CH0603-330RJFW` 解析不出阻值。先修分组与阻值抽取（skipped 根因诊断建议 5、3），再谈 LED 电流 clean；不得靠调 Vf/If 凑 clean |
+| opto | `r_led_current` | skipped `LED_NO_SIGNOFF_PARAMS`（组仅 D2） | **clean** | WO-B56 已修三根因：① D1（BPW34 光电二极管）不再因 D 位号误入 LED 组（仅 D 位号不足以认 LED，须明示 LED/Vf，明示 PD 永不入组）；② 电源网识别含 `VCC_3V3` 类带后缀网名，不再整板并组，LED 支路只含 R2+D2；③ 阻值从 Description `Resistance:330Ω` 抽取。手算 I=(3.3−2.0)/330≈3.9mA<假设典型 If 20mA、电阻功耗≈5mW<假设额定 100mW×50%，故 clean；Vf/If/额定仍是假设典型值，非器件手册签核 |
 | normal | `r_keepout` | skipped `KEEPOUT_NO_RECT` | **clean** | 假设区无侵入；把矩形移到 U1 上（x 600–800、y −400…−200 mil）即 triggered `KEEPOUT_COMPONENT`，证明判定非空转 |
 | normal | `r_led_current` | skipped `LED_NO_GROUPS` | skipped `LED_NO_GROUPS`（不变） | 无 LED，合理不适用；给 LED 参数也不会变 |
 
 整板口径随之变化（示例 params 下实测）：opto EXIT=2、score 0
-（error 7 全为 keepout 穿窗、warning 4、triggered 5/skipped 2/clean 1）；
+（error 7 全为 keepout 穿窗、warning 3、triggered 4/skipped 2/clean 2，WO-B56 后 LED clean）；
 normal EXIT=0、score 99（info 1 为 decouple 部分判定，triggered 1/skipped 6/clean 1；WO-B53 前为 100、0/7/1）。
 默认无 params 基线不受示例影响，仍为 opto 85/warn、normal 99（triggered 1/skipped 7/clean 0，WO-B53 部分判定口径）。
 
 ## 结论
 
 params 格式对两条规则都够用：keepout 给矩形即判定（opto 真触发、normal 假设区 clean
-且移位可触发）；LED 给齐供电/Vf/If 即开门控，但 opto 板因 PD 误分组+整板并组+
-阻值未抽取只能报 `LED_PARAMS_MISSING`，电流签核还差 parser/分组修复，不是 params
-能补的。示例值全部为假设/典型值，换真实器件手册值与设计光窗后才可作签核依据。
+且移位可触发）；LED 给齐供电/Vf/If 即开门控，WO-B56 修复分组与阻值抽取后 opto
+支路按假设典型参数判 clean。示例值全部为假设/典型值，换真实器件手册值与设计
+光窗后才可作签核依据。

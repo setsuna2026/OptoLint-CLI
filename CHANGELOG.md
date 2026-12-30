@@ -5,15 +5,17 @@
 及 skill/manifest.json 版本 0.2.0 对齐）：确定性核心与合成基准已跑通；
 真实嘉立创 EDA 桌面端 `.eprj3` 样本字段对齐仍在进行，尚未宣称真实工程兼容。
 下方 v0.1 为历史条目。
-现状（2026-12-31）：≥47 commit（截至 e2f2f93），501 passed、1 skipped。
+现状（2026-12-31）：≥47 commit（截至 e2f2f93），504 passed、1 skipped。
 
 ## 未发布 — v0.2（开发中，未打 tag；2026-12-31）
 
-现状统一口径：≥47 commit（截至 e2f2f93），`pytest tests/ -q` 501 passed、1 skipped（2026-12-31 实测）。
+现状统一口径：≥47 commit（截至 e2f2f93），`pytest tests/ -q` 504 passed、1 skipped（2026-12-31 实测）。
 
 ### 新增
 
-- WO-B53：decouple 部分判定——已判距电容>0 且有真未知子项（模组锚点内部去耦未知/连接器归属不确定）时发 info `DECOUPLE_PARTIAL_JUDGED`（已判距数+未知位号+非全 clean），skip 子项保留，整条不再 skipped 掩盖已知结果、亦不报全 clean；全未知仍 skipped、全已知不变、non-U/RF 启发式排除口径不变。normal_ldo_demo 现口径 score 99、info 1、triggered 1/skipped 7/clean 0（取代 WO-B49b 的 100/8-8 skipped）；全仓 501 passed、1 skipped。
+- WO-B56：LED 分组与阻值抽取修复——仅 D 位号不再认 LED（须 LED 位号或型号/属性明示 LED/发光二极管/Vf，明示 PD 含 BPW 系永不入 LED 组，B48 口径）；电源网识别含 `VCC_3V3`/`VCC_ISO`/`GND_ISO` 类带后缀网名，不再整板并组；限流阻值可从 Description `Resistance:330Ω` 抽取。opto_tia_demo 带 params 示例（假设典型 3.3V/Vf 2.0V/If 20mA）`r_led_current` 由 triggered `LED_PARAMS_MISSING` 转 clean（I≈3.9mA），无 params 基线仍 skipped 且组仅 D2；合成回归 3 例（PD 不误分/超流仍报/普通二极管不认 LED），全仓 504 passed、1 skipped。
+
+- WO-B53：decouple 部分判定——已判距电容>0 且有真未知子项（模组锚点内部去耦未知/连接器归属不确定）时发 info `DECOUPLE_PARTIAL_JUDGED`（已判距数+未知位号+非全 clean），skip 子项保留，整条不再 skipped 掩盖已知结果、亦不报全 clean；全未知仍 skipped、全已知不变、non-U/RF 启发式排除口径不变。normal_ldo_demo 现口径 score 99、info 1、triggered 1/skipped 7/clean 0（取代 WO-B49b 的 100/8-8 skipped）；全仓 504 passed、1 skipped。
 
 - WO-B49b：score 口径文档同步——自建双板现口径 opto_tia_demo score 85/warn（error 0、warning 3、triggered 3/skipped 4/clean 1，tia 解锁后口径）、normal_ldo_demo score 100 但 8/8 规则 skipped（skipped≠clean）；全仓当时 494 通过、1 skipped（现口径见 WO-B53）。
 - WO-B06a/B06b：8 条规则全上报 SKIP 三态（triggered/skipped/clean，coverage=reported），未签核显式 skipped 非 clean；bad_ratio>20% PARSE_DEGRADED 禁 pass（当时全量通过，数字见上方现状口径）。
@@ -29,7 +31,7 @@
 
 ### 新增
 
-- WO-B53：decouple 部分判定——已判距电容>0 且有真未知子项（模组锚点内部去耦未知/连接器归属不确定）时发 info `DECOUPLE_PARTIAL_JUDGED`（已判距数+未知位号+非全 clean），skip 子项保留，整条不再 skipped 掩盖已知结果、亦不报全 clean；全未知仍 skipped、全已知不变、non-U/RF 启发式排除口径不变。normal_ldo_demo 现口径 score 99、info 1、triggered 1/skipped 7/clean 0（取代 WO-B49b 的 100/8-8 skipped）；全仓 501 passed、1 skipped。
+- WO-B53：decouple 部分判定——已判距电容>0 且有真未知子项（模组锚点内部去耦未知/连接器归属不确定）时发 info `DECOUPLE_PARTIAL_JUDGED`（已判距数+未知位号+非全 clean），skip 子项保留，整条不再 skipped 掩盖已知结果、亦不报全 clean；全未知仍 skipped、全已知不变、non-U/RF 启发式排除口径不变。normal_ldo_demo 现口径 score 99、info 1、triggered 1/skipped 7/clean 0（取代 WO-B49b 的 100/8-8 skipped）；全仓 504 passed、1 skipped。
 
 - 项目骨架、中文 README、spec/report 双 JSON Schema、单文件逻辑行门禁。
 - 确定性物理核：光电链路预算、TIA 参数/带宽/相位裕度、TIA 噪声、
