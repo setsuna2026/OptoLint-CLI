@@ -1,0 +1,56 @@
+"""r_hv_clearance 好/坏例:默认表250V->5mm(见规则文件假设)。"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from rules.r_hv_clearance import check  # noqa: E402
+
+OPTO = {"refdes": "U1", "model": "PC817", "x": 0, "y": 0}
+
+
+def lv(refdes, x, y=0, **kw):
+    return {"refdes": refdes, "side": "lv", "x": x, "y": y, **kw}
+
+
+def test_good_opto_far_from_lv():
+    assert check([OPTO, lv("R5", 8)], [], {"voltage_v": 250}) == []
+
+
+def test_good_boundary_equal_required():
+    assert check([OPTO, lv("R5", 5)], [], {"voltage_v": 250}) == []
+
+
+def test_bad_opto_too_close_to_lv():
+    alerts = check([OPTO, lv("R5", 3)], [], {"voltage_v": 250})
+    assert len(alerts) == 1
+    a = alerts[0]
+    assert (a["level"], a["code"], a["refdes"]) == ("error", "HV_CLEARANCE", "U1")
+    assert "R5" in a["message"] and "3.00mm" in a["message"] and "5.00mm" in a["message"]
+
+
+def test_bad_side_from_net_voltage():
+    comps = [{"refdes": "Q1", "x": 0, "y": 0}, {"refdes": "R6", "x": 2, "y": 0}]
+    nets = [{"name": "HV_BUS", "voltage_v": 220, "refdes": ["Q1"]},
+            {"name": "VCC_3V3", "voltage_v": 3.3, "refdes": ["R6"]}]
+    alerts = check(comps, nets, {"clearance_table_mm": {250: 5.0}, "voltage_v": 220})
+    assert len(alerts) == 1 and alerts[0]["net"] == "HV_BUS"
+
+
+def test_custom_table_and_override():
+    comps = [OPTO, lv("R5", 3)]
+    assert check(comps, [], {"voltage_v": 100,
+                             "clearance_table_mm": [[100, 2.0]]}) == []
+    assert len(check(comps, [], {"min_clearance_mm": 4.0})) == 1
+
+
+def test_mil_unit_and_package_size():
+    comps = [OPTO, lv("R5", 100)]  # 100mil=2.54mm<5mm
+    assert len(check(comps, [], {"coord_unit": "mil"})) == 1
+    big = [dict(OPTO, width_mm=4, height_mm=3), lv("R5", 6, width_mm=4, height_mm=3)]
+    assert len(check(big, [], {"voltage_v": 250})) == 1  # 中心6-半径2.5*2=1mm
+
+
+def test_unknown_side_or_missing_xy_skipped():
+    comps = [{"refdes": "U1", "model": "PC817"},  # 无坐标
+             {"refdes": "R7", "x": 1, "y": 0}, lv("R8", 1)]  # R7侧别不明
+    assert check(comps, [], {"voltage_v": 250}) == []
