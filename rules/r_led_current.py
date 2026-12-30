@@ -23,8 +23,11 @@ def _is_led(c):
     # 区分LED/PD/普通二极管(B48口径),须LED位号或型号/属性明示LED/发光二极管/Vf;
     # 明示PD(photodiode/光电二极管/BPW系)永不入LED组。认不出=D位号走skipped非clean。
     # WO-B63:嵌套dict的name/title同属明示证据,PD排除同样对其生效。
+    # WO-B65:PD\d位号同为明示PD(与LED\d单独入组对称),一律排除:PD借LED0603
+    # 封装/库件时嵌套name会误认LED并假clean签核;证据矛盾走skipped非clean。
+    # 仅锚定位号前缀,不把PD加进文本排除(防B60功耗Pd/型号含PD子串误伤LED)。
     ref, text = str(c.get("refdes") or "").upper(), part_text(c, "kind", "type", "model", "role", attr_keys=True) + " " + _nested_names(c)
-    return not re.match(r"(J|CN|U|R|C|L|Q)\d", ref) and not _PD.search(text) and (bool(re.match(r"LED\d", ref)) or "led" in text.lower() or "发光二极管" in text or _get(c.get("attrs"), ("vf", "vf_v", "forward_voltage")) is not None)
+    return not re.match(r"(J|CN|U|R|C|L|Q|PD)\d", ref) and not _PD.search(text) and (bool(re.match(r"LED\d", ref)) or "led" in text.lower() or "发光二极管" in text or _get(c.get("attrs"), ("vf", "vf_v", "forward_voltage")) is not None)
 def _ohms(c):
     # 阻值:attrs Value/Resistance优先,型号次之;嘉立创导出常只在Description文本
     # "Resistance:330Ω"(WO-B56),最后从描述类属性抽,抽不到仍None报缺参不猜。
