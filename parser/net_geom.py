@@ -24,7 +24,7 @@ def extract_net_geometry(project_dir, unit_scale_mm=0.0254):
     for head, p, source, document in iter_records(root, stats) if root.is_dir() else []:
         kind, name = head["type"], _g(p, "padNet", "netName", "name", "net")
         if not isinstance(name, str): name = None
-        if document.get("docType") in ("SYMBOL", "FOOTPRINT", "DEVICE"):
+        if document.get("docType") in ("SYMBOL", "FOOTPRINT", "DEVICE", "PANEL"):
             skip_record(stats, kind); continue
         if kind == "PAD_NET":
             pin = pad_pin(head, p, by_id)
