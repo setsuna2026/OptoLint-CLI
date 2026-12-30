@@ -58,7 +58,7 @@ python3 cli/optolint.py lint samples/bad --svg /tmp/bad.svg --patch /tmp/bad.pat
 
 ## 支持多少家大模型？
 
-当前实测计入 **1 家**（2026-12-31 口径）：腾讯混元 hy4 同一冻结 3 题集 3/3 通过，计入 1 家；智谱 glm-4.7-flash 鉴权通但遇 429 未测完，不计入；通义、豆包、文心、Gemini 等其余厂商未实测，不申报。主路径零大模型依赖：计算与签核全部由确定性代码完成，模型只是加分层的外部调用方，经 Skill/CLI 的 JSON 契约调用（见 `skill/SKILL.md` 与 `skill/manifest.json`）。矩阵脚本 `scripts/model_matrix.py` 严格区分 PASS/FAIL/429_SKIP/NOT_TESTED，申报数只等于实测 PASS 家数，dry-run 不计入。
+当前实测计入 **4 家**（2026-12-31 口径）：腾讯混元 hy4、NVIDIA Nemotron-3-Ultra、七牛 conatus-free、DeepSeek-V4.1-Flash 同一冻结 3 题集均 3/3 通过；智谱/Gemma/MiMo 遇 429 未测完，不计入；通义、豆包、文心、Gemini 等其余厂商未实测，不申报。主路径零大模型依赖：计算与签核全部由确定性代码完成，模型只是加分层的外部调用方，经 Skill/CLI 的 JSON 契约调用（见 `skill/SKILL.md` 与 `skill/manifest.json`）。矩阵脚本 `scripts/model_matrix.py` 严格区分 PASS/FAIL/429_SKIP/NOT_TESTED，申报数只等于实测 PASS 家数，dry-run 不计入。
 
 ## 结果能替代 SPICE 仿真或实测吗？
 
@@ -67,7 +67,7 @@ python3 cli/optolint.py lint samples/bad --svg /tmp/bad.svg --patch /tmp/bad.pat
 ## 怎么验证自己装对了？
 
 ```bash
-python3 -m pytest tests/ -q        # 预期 432 passed, 1 xfailed（2026-12-31 实测）
+python3 -m pytest tests/ -q        # 预期 438 passed, 1 xfailed（2026-12-31 实测）
 python3 scripts/check_loc.py       # 单文件 ≤60 逻辑行门禁，预期 EXIT=0
 python3 cli/optolint.py lint samples/good   # 预期 pass，EXIT=0
 python3 cli/optolint.py lint samples/bad    # 预期 fail，EXIT=2
