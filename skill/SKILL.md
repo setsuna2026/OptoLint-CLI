@@ -32,15 +32,23 @@ exit 2;成功 exit 0。
 
 ## lint 签核(可用)
 
-命令:`python3 cli/optolint.py lint <工程目录|project.json> [--rules-dir DIR]`
-只读解析 `.eprj3` 工程目录(或含 components/nets/params 的 project.json),
+命令:`python3 cli/optolint.py lint <工程目录|project.json> [--params params.json] [--svg out.svg] [--patch out.patch.json] [--rules-dir DIR]`
+只读解析 `.eprj3` 工程目录(或含 components/nets/params 的 project.json)。
+输入先经 `lint/normalize.py` 规范化为 canonical 标准格式:components/
+nets/params/warning 字段与单位见 `docs/INTERFACE.md`,坐标统一毫米
+(`params.coord_unit` 支持 mm/mil/inch,未声明默认 mm)。
+`--params` 显式指定参数文件,优先于工程目录内 `params.json`(目录模式
+自动读同目录 params.json),参数经 params_guard 校验,坏参数 exit 3。
+`--svg` 另写 SVG 故障高亮图,`--patch` 另写只读修正建议
+(路径须以 `.patch.json` 结尾),两者都不改工程文件。
 跑 8 条光电规则(LED 电流、TIA 极性、检测电阻、爬电间距、保护环、
 PD 间距、退耦、光窗 Keepout),输出报告 JSON 对齐 `schemas/report.json`:
 `conclusion{status:pass|warn|fail,score,summary}`、`warnings[]`(含
 level/code/refdes 位号/net 网络/message)、`suggestions[]`。
 exit 按 status:pass 0 / warn 1 / fail 2;坏输入 exit 3 且
 `error.code=INVALID_INPUT`。示例:`lint samples/synth_tia` 合成样本
-故意埋故障,预期 fail exit 2。
+故意埋故障,预期 fail exit 2;`lint samples/bad --svg /tmp/bad.svg
+--patch /tmp/bad.patch.json` 同时出高亮图与修正建议。
 
 ## Agent 纪律
 

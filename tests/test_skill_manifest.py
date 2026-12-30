@@ -27,8 +27,15 @@ def test_skill_md_matches():
     front = text.split("---", 2)[1]
     assert f"name: {load()['name']}" in front
     assert "description:" in front
-    for word in ("calc", "lint", "INVALID_INPUT", "manifest.json"):
+    for word in ("calc", "lint", "INVALID_INPUT", "manifest.json",
+                 "--params", "--svg", "--patch", "canonical", "毫米",
+                 "docs/INTERFACE.md"):
         assert word in text, word
+    lint = [c for c in load()["commands"] if c["name"] == "lint"][0]
+    for opt in ("--params", "--svg", "--patch"):
+        assert opt in lint["invoke"], opt
+    assert "canonical" in lint["description"]
+    assert load()["schemas"]["interface"] == "docs/INTERFACE.md"
 
 def test_examples_run():
     for ex in load()["examples"]:
