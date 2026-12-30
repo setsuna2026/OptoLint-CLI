@@ -35,9 +35,9 @@ def check_with_state(components, nets, params=None):
     targets = [c for c in comps if _is_cs(c, wanted)]
     if not targets:
         # 适用性门控:无恒流证据(指定位号/目标电流参数/恒流驱动描述)不报,普通板无检测电阻属正常。
-        keys = ("target_current_a", "i_target_a", "iled_a", "sense_voltage_v", "vref_v", "vcs_v", "expected_resistance_ohm"); text = " ".join(as_text(_get(c, [k]) or "") for c in comps for k in ("role", "type", "name", "model", "description", "功能", "描述"))
-        if not (wanted or any(params.get(k) is not None for k in keys)
-                or re.search(r"恒流|constant.?current|led.?driver|驱动.*led", text, re.I)):
+        keys = ("target_current_a", "i_target_a", "iled_a", "sense_voltage_v", "vref_v", "vcs_v", "expected_resistance_ohm")
+        texts = [" ".join(as_text(_get(c, [k]) or "") for k in ("role", "type", "name", "model", "description", "功能", "描述")) for c in comps]  # WO-B18b逐器件匹配,不拼接全器件文本防跨器件误触发
+        if not (wanted or any(params.get(k) is not None for k in keys) or any(re.search(r"恒流|constant.?current|led.?driver|驱动.*led", t, re.I) for t in texts)):
             return [], [{"code": "CS_NO_CONSTANT_CURRENT_EVIDENCE", "reason": "无检测电阻且无恒流证据,未签核(skipped非clean)"}]
         return [{"level": "error", "code": "CS_RESISTOR_NOT_FOUND", "refdes": None, "net": None, "message": "未找到恒流检测电阻(params.refdes或RCS*/sense描述)"}], []
     i_t = _num(params.get("target_current_a") or params.get("i_target_a") or params.get("iled_a")); v_s = _num(params.get("sense_voltage_v") or params.get("vref_v") or params.get("vcs_v"))

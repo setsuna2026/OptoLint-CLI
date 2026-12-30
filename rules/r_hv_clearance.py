@@ -1,9 +1,11 @@
 # 高压/光耦与低压侧元件隔离间距工程估算检查(纯函数,无IO;不是安规认证)。
 # 假设:1)x/y默认mm(params coord_unit可mil/inch);无宽高用中心距近似边距,
 #   会漏检大封装,给width/height(mm)则按外接圆半径扣减。
-# 2)侧别优先级:params hv_refdes/lv_refdes > 元件side/domain/attrs关键词
-#   > nets的side/voltage_v > 元件voltage_v(>hv_threshold_v默认60为高压)
-#   > 型号关键词(光耦按高压侧隔离器件计) > 隔离域推断(WO-B58:全脚在光耦
+# 2)侧别优先级:params hv_refdes/lv_refdes > 元件side/domain显式字段
+#   > nets的side/网名高压词元/voltage_v > 元件voltage_v(>hv_threshold_v默认60)
+#   > 光耦型号(按高压侧隔离器件计) > 隔离域推断(WO-B58:全脚在光耦
+#   WO-B18b:型号/位号文本含hv子串(如超级电容PHV-5R4H474)不是高压域
+#   证据,不判侧;hv/lv只认独立词元,无高压域/光耦证据不报UNSOLVED。
 #   输出侧网域/ISO类网名内判低压侧,跨域元件不判侧,见 _hv_domain);
 #   判不出侧别或无坐标跳过,无高压对象时隔离域元件 alone 仍 skipped。
 # 3)最小间距:params clearance_table_mm={电压V:间距mm}或[[V,mm],...],按
@@ -16,30 +18,32 @@
 # 待办:光耦须读具体封装数据手册的外部爬电/电气间隙(UL 1577、IEC/EN
 #   60747-5-5)及板上焊盘/开槽对壳体爬电路径的影响;当前中心距减外接圆
 #   半径只是板上元件间距近似,不等于封装外部爬电。
-import math
+import math, re
 from rules._inputs import as_text, component_list, items, mapping, names, net_list, net_refs, number, part_text
 from rules._hv_domain import iso_lv_map
 
 DEFAULT_TABLE = {50: 1.0, 100: 2.0, 250: 5.0, 400: 8.0, 600: 12.0, 1000: 20.0}
 OPTO = ("opto", "光耦", "pc817", "el817", "tlp", "hcpl", "6n137", "ps2501", "l817")
-HV_WORDS = ("hv", "high_voltage", "primary", "mains", "高压", "一次侧", "市电")
-LV_WORDS = ("lv", "low_voltage", "secondary", "低压", "二次侧", "selv"); UNIT_MM = {"mm": 1.0, "mil": 0.0254, "inch": 25.4}
+HV_WORDS = ("hv", "high_voltage", "primary", "mains", "高压", "一次侧", "市电"); LV_WORDS = ("lv", "low_voltage", "secondary", "低压", "二次侧", "selv"); UNIT_MM = {"mm": 1.0, "mil": 0.0254, "inch": 25.4}
 
 
-def _side_word(text): return "hv" if any(w in text for w in HV_WORDS) else ("lv" if any(w in text for w in LV_WORDS) else None)
+def _has_word(text, words): return any(re.search(rf"(?<![a-z0-9]){w}(?![a-z0-9])", text) if w in ("hv", "lv") else w in text for w in words)  # hv/lv须独立词元(PHV不算)
+def _side_word(text): return "hv" if _has_word(text, HV_WORDS) else ("lv" if _has_word(text, LV_WORDS) else None)
+def _explicit_side(c):  # 只认side/domain显式字段(含attrs同名),型号文本不作侧别证据
+    a = {as_text(k).lower(): v for k, v in mapping(c.get("attrs")).items()}; return _side_word(" ".join(as_text(v).lower() for v in (c.get("side"), c.get("domain"), a.get("side"), a.get("domain")) if v))
 
 
-def _voltage_side(row, threshold):
-    volt = number(row.get("voltage_v")); return None if volt is None else ("hv" if volt > threshold else "lv")
+def _voltage_side(row, threshold): volt = number(row.get("voltage_v")); return None if volt is None else ("hv" if volt > threshold else "lv")
 
 
 def _net_map(nets, threshold):
     # nets: [{name,refdes|components|pins,side,voltage_v}] 或 {name:[refdes]}
     out = {}
-    for n in net_list(nets):
-        side = _side_word(as_text(n.get("side", "")).lower()) or _voltage_side(n, threshold)
-        out.update({ref: (side, n.get("name")) for ref in net_refs(n)})
-    return out
+    for n in net_list(nets):  # 同元件跨hv/lv两域网不判侧(光耦/连接器),防末网覆盖
+        side = _side_word(as_text(n.get("side", "")).lower()) or _side_word(as_text(n.get("name") or n.get("net") or "").lower()) or _voltage_side(n, threshold)
+        for ref in net_refs(n):
+            prev = out.get(ref); out[ref] = (side if prev is None or prev[0] in (None, side) else "both", n.get("name") if side else (prev[1] if prev else None))
+    return {ref: (None if side == "both" else side, net) for ref, (side, net) in out.items()}
 
 
 def _required(params):
@@ -49,16 +53,14 @@ def _required(params):
     pairs = [(number(r[0]), number(r[1])) for r in rows if isinstance(r, (list, tuple)) and len(r) == 2]
     volt = number(params.get("voltage_v", params.get("isolation_voltage_v", 250)))
     if volt is None or not pairs or any(None in pair for pair in pairs): return None
-    pairs.sort()
-    return next((mm for v, mm in pairs if volt <= v), pairs[-1][1])
+    pairs.sort(); return next((mm for v, mm in pairs if volt <= v), pairs[-1][1])
 
 
 def _classify(c, params, net_map, threshold, iso_map):
     ref = str(c.get("refdes") or ""); net_side, net = net_map.get(ref, (None, None))
     forced = "hv" if ref in names(params.get("hv_refdes")) else ("lv" if ref in names(params.get("lv_refdes")) else None)
     if forced: return forced, net
-    text = part_text(c, "refdes", "model", "type", "side", "domain").lower()
-    side = _side_word(text) or net_side or _voltage_side(c, threshold) or ("hv" if any(w in text for w in OPTO) else ("lv" if ref in iso_map else None))
+    text = part_text(c, "refdes", "model", "type").lower(); side = _explicit_side(c) or ("hv" if any(w in text for w in OPTO) else None) or net_side or _voltage_side(c, threshold) or ("lv" if ref in iso_map else None)
     return side, net or iso_map.get(ref)
 
 

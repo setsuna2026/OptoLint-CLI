@@ -2,6 +2,7 @@
 或[{name,net}]}];nets:{网络:{length_mm}}或[{name,length_mm}];params:{max_hiz_trace_mm=5}。
 返回[{level,code,refdes,net,message}]，level 为 error/warning。"""
 from rules._inputs import as_text, component_list, items, mapping, number, pin_map
+from rules._tia_power import power_skip
 
 PD_KEYS = ("photodiode", "photo_diode", "光电二极管", "pd")
 
@@ -24,21 +25,20 @@ def _net_len_mm(nets, name):
          and (x.get("name") or x.get("net")) == name), None)
     if isinstance(item, (int, float)): return number(item)
     if isinstance(item, dict):
-        return next((number(item[k]) for k in
-                     ("length_mm", "trace_length_mm", "routed_length_mm", "length")
-                     if isinstance(item.get(k), (int, float))), None)
-    return None
+        return next((number(item[k]) for k in ("length_mm", "trace_length_mm",
+                     "routed_length_mm", "length") if isinstance(item.get(k), (int, float))), None)
 def check_with_state(components, nets, params=None):
     """检 PD 接同相端、反馈网络接错/缺失、高阻求和节点走线过长。"""
     limit = number(mapping(params).get("max_hiz_trace_mm"), 5.0)
-    alerts, comps, judged = [], component_list(components), 0
-    alert = lambda lv, code, ref, net, msg: alerts.append(  # noqa: E731
-        {"level": lv, "code": code, "refdes": ref, "net": net, "message": msg})
+    alerts, comps, judged, pwr_skips = [], component_list(components), 0, []
+    alert = lambda lv, code, ref, net, msg: alerts.append({"level": lv, "code": code, "refdes": ref, "net": net, "message": msg})  # noqa: E731
     for comp in comps:
         roles = {}
         for pin, net in pin_map(comp).items():
-            if _role(pin): roles.setdefault(_role(pin), net)
+            if _role(pin): roles.setdefault(_role(pin), net)  # 首见为准
         if "in-" not in roles or "out" not in roles: continue  # 认不出不判，防误报
+        if (skip := power_skip(comp, roles["in-"])):
+            pwr_skips.append(skip); continue
         judged += 1
         ref, in_n = comp.get("refdes"), roles["in-"]
         in_p, out = roles.get("in+"), roles["out"]
@@ -49,8 +49,7 @@ def check_with_state(components, nets, params=None):
             if in_p and _is_pd(pd, {in_n, in_p}) and in_p in (pd_nets := set(pin_map(pd).values())) and in_n not in pd_nets:
                 alert("error", "TIA_PD_ON_NONINVERTING", pd.get("refdes"), in_p,
                       f"光电二极管 {pd.get('refdes')} 接运放 {ref} 同相端，应接反相求和节点 {in_n}")
-        fb = [c for c in comps if (c.get("refdes") or "").startswith(("R", "C"))
-              and out in pin_map(c).values()]
+        fb = [c for c in comps if (c.get("refdes") or "").startswith(("R", "C")) and out in pin_map(c).values()]
         wrong = [c for c in fb if in_p and in_p in pin_map(c).values()]
         if wrong:
             alert("error", "TIA_FEEDBACK_TO_NONINVERTING", wrong[0].get("refdes"), in_p,
@@ -62,6 +61,7 @@ def check_with_state(components, nets, params=None):
         if length is not None and length > limit:
             alert("warning", "TIA_HIZ_TRACE_TOO_LONG", ref, in_n,
                   f"高阻求和节点 {in_n} 走线 {length:g}mm 超上限 {limit:g}mm，易拾噪/增寄生电容")
-    skips = [] if judged else [{"code": "TIA_NO_CANDIDATE", "reason": "未识别含IN-/OUT引脚的TIA候选,极性/反馈未签核(skipped非clean)"}]
+    skips = pwr_skips if judged else pwr_skips or [
+        {"code": "TIA_NO_CANDIDATE", "reason": "未识别含IN-/OUT引脚的TIA候选,极性/反馈未签核(skipped非clean)"}]
     return alerts, skips
 def check(components, nets, params=None): return check_with_state(components, nets, params)[0]
