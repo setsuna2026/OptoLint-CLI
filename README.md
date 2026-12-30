@@ -7,7 +7,7 @@
 >
 > 参赛话题：#嘉立创EDA AI生态热身赛
 >
-> **诚实口径（2026-12-31）**：确定性核心（物理四核、8 条签核规则、CLI `lint` 签核）已在合成样本、双自建真实格式板 [REAL_ENGINE_SELF_BUILT]（官方 EasyEDA Pro 引擎建板）与 5 块第三方公开真板盲测下验证（5 板 lint 均不崩溃、确定误报清零），全仓 438 passed, 1 xfailed、32 commit（2026-12-31 实测）；自建板不算第三方复杂真板盲测、盲测板无金标误报率仍待核，不外推合成结果。
+> **诚实口径（2026-12-31）**：确定性核心（物理四核、8 条签核规则、CLI `lint` 签核）已在合成样本、双自建真实格式板 [REAL_ENGINE_SELF_BUILT]（官方 EasyEDA Pro 引擎建板）与 5 块第三方公开真板盲测下验证（5 板 lint 均不崩溃、确定误报清零），全仓 462 passed、41 commit（2026-12-31 实测）；自建板不算第三方复杂真板盲测、盲测板无金标误报率仍待核，不外推合成结果。
 
 OptoLint-CLI 面向光电前端电路（光电二极管 + 跨阻放大器 TIA、LED/激光恒流驱动、光耦隔离等），做两件事：**确定性物理计算**（链路预算、TIA 参数与噪声、LED 功耗）和 **.eprj3 工程直读签核**（8 条光电专属规则）。主路径零大模型依赖、零第三方依赖，结果可离线一键复跑；大模型只在加分层作为外部调用方验证：截至 2026-12-31 实测计入 4 家（腾讯混元 hy4、NVIDIA Nemotron-3-Ultra、七牛 conatus-free、DeepSeek-V4.1-Flash 均冻结 6 题 6/6），智谱/Gemma/MiMo 429 未测不计入，其余厂商未实测、不申报。未实现的功能均明确标注「规划中」。
 
@@ -41,7 +41,7 @@ OptoLint-CLI 面向光电前端电路（光电二极管 + 跨阻放大器 TIA、
 
 已接通：`lint` 签核（good EXIT=0、bad EXIT=2，2026-12-31 实测）、SVG 故障高亮（`--svg`）、HTML 单文件报告（`--html`）、只读 `.patch.json` 建议（`--patch`）、good/bad/mutant 三套合成基准。
 
-已接通：双自建板 [REAL_ENGINE_SELF_BUILT] 签核、5 板公开真板盲测、多模型计入 4 家、一键复现 `bash scripts/demo_e2e.sh`。
+已接通：双自建板 [REAL_ENGINE_SELF_BUILT] 签核（板文件已入仓 `samples/real_eprj3/`，含 `REAL_SAMPLES_MANIFEST.json`）、5 板公开真板盲测、多模型计入 4 家、一键复现 `bash scripts/demo_e2e.sh`（默认读仓内双板，`OPTO_BOARD`/`NORMAL_BOARD` 环境变量可覆盖，全新 clone 无需仓外数据）。
 
 规划中：盲测金标误报率核定、多模型继续扩家、演示视频正式版。
 
@@ -56,8 +56,8 @@ OptoLint-CLI 面向光电前端电路（光电二极管 + 跨阻放大器 TIA、
 
 | 层级 | 目标 | 路径 | 复现命令 | 实测结果 |
 |---|---|---|---|---|
-| 核心层 | 物理核 + 8 规则 + .eprj3 直读，离线可复跑 | `core/`、`rules/`、`parser/`、`lint/` | `python3 -m pytest tests/ -q` | **438 passed, 1 xfailed**（2026-12-31 实测） |
-| 核心层 | 接口统一：canonical 格式与输入规范化 | `docs/INTERFACE.md`、`lint/normalize.py` | `python3 -m pytest tests/test_normalize.py tests/test_normalize_integration.py -q` | 规范化测试纳入全仓 438 passed, 1 xfailed，坐标统一毫米 |
+| 核心层 | 物理核 + 8 规则 + .eprj3 直读，离线可复跑 | `core/`、`rules/`、`parser/`、`lint/` | `python3 -m pytest tests/ -q` | **462 passed**（2026-12-31 实测） |
+| 核心层 | 接口统一：canonical 格式与输入规范化 | `docs/INTERFACE.md`、`lint/normalize.py` | `python3 -m pytest tests/test_normalize.py tests/test_normalize_integration.py -q` | 规范化测试纳入全仓 462 passed，坐标统一毫米 |
 | 核心层 | 单文件 ≤60 逻辑行门禁 | `scripts/check_loc.py` | `python3 scripts/check_loc.py` | 全仓 OK，EXIT=0 |
 | 核心层 | CLI 计算：Cin=10pF、GBW=100MHz、增益 10kΩ 的 TIA | `cli/optolint.py` | 见下方 calc 示例 | Rf=10000Ω、Cf=1.777pF、f-3dB=11.62MHz、相位裕度 65.5°，EXIT=0 |
 | 核心层 | .eprj3 合成样本解析（真实样本核对规划中） | `parser/eprj3_loader.py`、`samples/synth_tia/` | `python3 parser/eprj3_loader.py samples/synth_tia` | 输出 U1/D1/R1 位号型号坐标，坏行计数 1 |
@@ -71,6 +71,9 @@ OptoLint-CLI 面向光电前端电路（光电二极管 + 跨阻放大器 TIA、
 ```bash
 git clone <仓库地址>
 cd OptoLint-CLI
+
+# 一键复现（双自建真板 [REAL_ENGINE_SELF_BUILT] 已入仓 samples/real_eprj3/，离线可跑）
+bash scripts/demo_e2e.sh
 
 # 仅测试需要（核心运行可跳过）
 pip install -r requirements.txt
@@ -92,8 +95,8 @@ python3 scripts/check_loc.py
 
 ## 测试说明
 
-- `tests/` 共 54 个测试文件、439 个用例（438 passed, 1 xfailed）（2026-12-31 实测），覆盖物理核解析解对比、8 条规则好/坏对照（合成口径：好板零误报、坏板全检出，不外推真实板）、解析器、CLI（含 `--html`/`inspect-schema`）、Schema 与 runner 容错；
-- 运行：`python3 -m pytest tests/ -q`，预期 `438 passed, 1 xfailed`；
+- `tests/` 共 54 个测试文件、462 个用例（462 passed）（2026-12-31 实测），覆盖物理核解析解对比、8 条规则好/坏对照（合成口径：好板零误报、坏板全检出，不外推真实板）、解析器、CLI（含 `--html`/`inspect-schema`）、Schema 与 runner 容错；
+- 运行：`python3 -m pytest tests/ -q`，预期 `462 passed`；
 - `samples/synth_tia/` 是明确标注的合成样本，不得当真实工程提交；真实工程样本核对在规划中。
 
 ## 现有限制

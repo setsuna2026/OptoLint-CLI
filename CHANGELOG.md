@@ -3,13 +3,15 @@
 本项目参加 #嘉立创EDA AI生态热身赛（工具生态赛道）。
 当前版本 v0.1：确定性核心与合成基准已跑通；真实嘉立创 EDA 桌面端
 `.eprj3` 样本字段对齐仍在进行，尚未宣称真实工程兼容。
-现状（2026-12-31）：32 commit，438 passed, 1 xfailed。
+现状（2026-12-31）：41 commit，462 passed。
 
 ## 未发布（2026-12-31）
 
-现状统一口径：32 commit，`pytest tests/ -q` 438 passed, 1 xfailed（2026-12-31 实测）。
+现状统一口径：41 commit，`pytest tests/ -q` 462 passed（2026-12-31 实测）。
 
 ### 新增
+
+- WO-B06a/B06b：8 条规则全上报 SKIP 三态（triggered/skipped/clean，coverage=reported），未签核显式 skipped 非 clean；bad_ratio>20% PARSE_DEGRADED 禁 pass；462 passed。
 
 - WO-C01：HTML 导出接通，实测命令 `python3 cli/optolint.py lint samples/bad --html /tmp/optolint-bad.html`（EXIT=2 为有告警预期，报告 7947B、11 条告警全对应，二次导出字节一致）；`inspect-schema` 探针接通，坏行不崩。
 - WO-B03/B03b：多模型冻结集由 3 题扩至 6 题（新增 calc_noise/calc_led/lint_patch_optocoupler，原三题只读保留），6 题集 SHA256 `f04972e53921da0f15990f2b6a0c7adf52805a71a6fd305ab46018c2ae8b1e27` 锁定入仓；腾讯混元 hy4、NVIDIA Nemotron-3-Ultra、七牛 conatus-free、DeepSeek-V4.1-Flash 实跑均 6/6 PASS，计入 4 家，智谱/Gemma/MiMo 429 未测不计入。
