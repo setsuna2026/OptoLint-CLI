@@ -45,6 +45,25 @@ def test_case3_large_pd_cin_50pf_gbw_10mhz_critically_damped():
     assert r.meets_bandwidth is None
 
 
+@pytest.mark.parametrize("q_target", [0.1, 0.4, 0.5])
+def test_returned_q_equals_target_low_q_regime(q_target):
+    # s=wu*Rf*Cin=0.00628,Qmax≈0.502;旧不动点迭代在此区发散/抛math domain
+    r = design_tia(cin_f=1e-12, gbw_hz=10e6, rf_ohm=100, q_target=q_target)
+    assert r.q == pytest.approx(q_target, rel=1e-6)
+    assert r.cf_f > 0
+
+
+def test_unreachable_q_raises_clear_error():
+    with pytest.raises(ValueError, match="exceeds Qmax"):
+        design_tia(cin_f=1e-12, gbw_hz=10e6, rf_ohm=100, q_target=0.707)
+
+
+def test_extreme_q_phase_margin_no_div_zero():
+    r = design_tia(cin_f=10e-12, gbw_hz=100e6, rf_ohm=10e3, cf_f=1e-3)
+    assert 0 < r.q < 1e-3
+    assert r.phase_margin_deg == pytest.approx(90.0, abs=1e-3)
+
+
 def test_validation():
     with pytest.raises(ValueError):
         design_tia(cin_f=0, gbw_hz=100e6, rf_ohm=10e3)

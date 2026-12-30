@@ -42,3 +42,31 @@ def test_nested_and_braces_in_string():
 def test_no_json_error():
     r = extract_json("抱歉，我无法完成这个任务。", REQ)
     assert not r["ok"] and r["error"]["code"] == "no_json_found"
+
+
+def test_second_fence_complete_object_wins():
+    text = '```json\n{"name": "C1"}\n```\n修正后：\n```json\n{"name": "C1", "pins": 2}\n```'
+    r = extract_json(text, REQ)
+    assert r["ok"] and r["data"] == {"name": "C1", "pins": 2}
+
+
+def test_later_object_complete_wins():
+    r = extract_json('{"name": "C1"} 然后 {"name": "C1", "pins": 2}', REQ)
+    assert r["ok"] and r["data"]["pins"] == 2
+
+
+def test_top_level_array_explicit_error():
+    r = extract_json('[{"name": "LED", "pins": 2}, {"name": "R1", "pins": 2}]', REQ)
+    assert not r["ok"] and r["data"] is None
+    assert r["error"]["code"] == "top_level_array"
+
+
+def test_array_fence_then_object_fence():
+    text = '```json\n[{"name": "LED", "pins": 2}]\n```\n```json\n{"name": "LED", "pins": 2}\n```'
+    r = extract_json(text, REQ)
+    assert r["ok"] and r["data"]["name"] == "LED"
+
+
+def test_all_missing_reports_fewest():
+    r = extract_json('{"name": "C1"} {"other": 1}', REQ)
+    assert not r["ok"] and r["error"]["missing"] == ["pins"]
