@@ -40,6 +40,7 @@ OptoLint-CLI 面向光电前端电路（光电二极管 + 跨阻放大器 TIA、
 | 层级 | 目标 | 路径 | 复现命令 | 实测结果 |
 |---|---|---|---|---|
 | 核心 60% | 物理核 + 8 规则 + .eprj3 直读，离线可复跑 | `core/`、`rules/`、`parser/`、`lint/` | `python3 -m pytest tests/ -q` | **200 passed**（2026-12-30 实测） |
+| 核心 60% | 接口统一：canonical 格式与输入规范化 | `docs/INTERFACE.md`、`lint/normalize.py` | `python3 -m pytest tests/test_normalize.py tests/test_normalize_integration.py -q` | 规范化测试纳入全仓 200 passed，坐标统一毫米 |
 | 核心 60% | 单文件 ≤60 逻辑行门禁 | `scripts/check_loc.py` | `python3 scripts/check_loc.py` | 全仓 OK，EXIT=0 |
 | 核心 60% | CLI 计算：Cin=10pF、GBW=100MHz、增益 10kΩ 的 TIA | `cli/optolint.py` | 见下方 calc 示例 | Rf=10000Ω、Cf=1.777pF、f-3dB=11.62MHz、相位裕度 65.5°，EXIT=0 |
 | 核心 60% | .eprj3 合成样本解析（真实样本核对规划中） | `parser/eprj3_loader.py`、`samples/synth_tia/` | `python3 parser/eprj3_loader.py samples/synth_tia` | 输出 U1/D1/R1 位号型号坐标，坏行计数 1 |
