@@ -1,19 +1,17 @@
 """规则: TIA 高阻节点保护环/铺铜挖空检查(纯函数,无 IO)。VREF 类参考电压网
 不判(显式列名除外)。nets: dict 列表或 {网名:[引脚]/dict}。"""
 import re
-from rules._inputs import component_list, mapping, names, net_list, net_refs, part_text, pin_map
+from rules._inputs import component_list, mapping, names, net_list, net_refs, pin_map
+from rules._pd import is_photodiode
 
 _HI = re.compile(r"TIA[_-]?IN|(?<![A-Z0-9])IN[-_]|SUMMING|HIGH[_-]?Z|高阻|PD[_-]?IN|PHOTO", re.I)
 _PWR = re.compile(r"^(GND|AGND|DGND|PGND|VCC|VDD|AVDD|DVDD|VBAT|VBUS|VUSB|VSYS|VIN|VOUT|3V3|5V|1V8|\d+V\d*|V\d+V\d*)([_+\-/].*)?$", re.I)
-_PD = re.compile(r"photodiode|photo[_-]?diode|光电二极管|\bPD\b", re.I)
 _REF = re.compile(r"VREF|V[_-]?REF|REF[_-]?V|REFERENCE|基准|参考电压", re.I)
 
 
 def _name(net): return str(net.get("name") or net.get("net") or "")
 
 
-def _is_pd(comp):
-    return bool(_PD.search(part_text(comp, "role", "kind", "type", "model")))
 
 
 def _warn(code, net, refs, message):
@@ -26,7 +24,7 @@ def check_with_state(components, nets, params=None):
     params, nets = mapping(params), net_list(nets)
     # 不将未知位号混入排序，也不能把两个缺位号的元件当成同一元件。
     comps = [c for c in component_list(components) if c.get("refdes")]
-    pd_refs = {c["refdes"] for c in comps if _is_pd(c)}
+    pd_refs = {c["refdes"] for c in comps if is_photodiode(c)}  # WO-B60:功耗Pd不认PD
     hi_names = names(params.get("high_z_nets"))
     guard_names = names(params.get("guard_ring_nets"))
     keepout_names = names(params.get("pour_keepout_nets"))

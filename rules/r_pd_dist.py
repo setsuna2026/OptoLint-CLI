@@ -2,8 +2,8 @@
 params 列名识别,配对优先同网。nets: dict 列表或 {网名:[引脚]/dict}。"""
 import math, re
 from rules._inputs import as_text, component_list, mapping, names, net_list, net_refs, number, part_text
+from rules._pd import is_photodiode
 
-_PD = re.compile(r"photodiode|photo[_-]?diode|光电二极管|\bPD\b", re.I)
 _AMP = re.compile(r"opamp|op[_-]?amp|amplifier|\bTIA\b|运放|跨阻", re.I)
 _UNIT = {"mm": 1.0, "mil": 0.0254, "inch": 25.4, "in": 25.4}
 
@@ -22,7 +22,7 @@ def check_with_state(components, nets, params=None):
     links = [(n, net_refs(n)) for n in net_list(nets)]
     pd_named = names(params.get("pd_refdes"))
     amp_named = names(params.get("opamp_refdes"))
-    pds = [c for c in comps if c.get("refdes") in pd_named or _PD.search(_text(c))]
+    pds = [c for c in comps if c.get("refdes") in pd_named or is_photodiode(c)]  # WO-B60
     amps = [c for c in comps if c.get("refdes") in amp_named or _AMP.search(_text(c))]
     if not amps:  # 无显式运放标记时回退 U* 位号
         amps = [c for c in comps if (c.get("refdes") or "").startswith(("U", "u"))]

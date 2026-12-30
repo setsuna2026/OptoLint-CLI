@@ -48,7 +48,7 @@ def extract_net_geometry(project_dir, unit_scale_mm=0.0254):
                                       "length_mm": length, "source_file": source})
             else:
                 area = _area(pts)
-                copper.append({"id": head["id"], "net": name, "layerId": p.get("layerId"), "points": pts,
+                copper.append({"id": head["id"], "kind": kind, "net": name, "layerId": p.get("layerId"), "points": pts,
                                "area_mm2": None if area is None else area * unit_scale_mm ** 2,
                                "placeholder": True, "note": "仅轮廓占位，未算实际铺铜填充/挖空/避让"})
         else: skip_record(stats, kind)

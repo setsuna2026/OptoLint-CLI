@@ -16,6 +16,12 @@ def _dir_project(p, params):
         geom = extract_net_geometry(p)
         project["assumptions"] = geom["assumptions"]
     nets = geom["nets"]
+    # WO-B60:铺铜回填同名网 pour 标志,guard 铺铜子检经 eprj3 路径可达;
+    # 只标已存在的网(不造 POUR1 类新网),POLY 板框不算铺铜。异名网(如 GND)
+    # 铺铜压在高阻节点下方的几何重叠未判,挖空靠 params pour_keepout_nets 签核。
+    for region in geom["copper_regions"]:
+        if region.get("kind") in ("POUR", "POURED", "FILL") and region.get("net") in nets:
+            nets[region["net"]]["pour"] = True
     for f in sorted(p.rglob("*")):  # NET 记录声明的 length_mm 覆盖几何估算
         if f.suffix not in SOURCE_SUFFIXES or not f.is_file():
             continue

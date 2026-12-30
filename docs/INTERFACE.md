@@ -60,7 +60,7 @@
 | 引脚对象 | `refdes` 和 `pin` 为字符串，缺脚号用 `""`，可附带 `x/y`。接受 `"U1"`、`"U1.2"`、`"U1-2"`、二元组、二元素数组和对象。对象可用 `component_id` 关联元件 `id`，无法确定所属位号时跳过 |
 | `segments` | 走线对象数组，默认 `[]`。每项用 `points` 表示至少两个 `[x,y]` 点。支持 `traces`、`start/end` 或 `x1/y1/x2/y2`。保留层号和来源文件 |
 | `length_mm` | 可选数值，按 `length_mm`、`trace_length_mm`、`routed_length_mm`、`length` 取首个数值，均为毫米。显式 0 有效。保留解析器的 `trace_length_mm`，目录中的 NET 声明优先于几何估算 |
-| 其他属性 | 保留保护环 `guard_ring`、铺铜 `pour`、挖空 `keepout` 及规则已支持的别名，保留 `side`、`voltage_v` 等 |
+| 其他属性 | 保留保护环 `guard_ring`、铺铜 `pour`、挖空 `keepout` 及规则已支持的别名，保留 `side`、`voltage_v` 等。eprj3 目录加载时，POUR/POURED/FILL 铜皮按同名网回填 `pour=true`（只标已存在的网，POLY 板框不算）；异名网铺铜与高阻节点的几何重叠未判，挖空由 params `pour_keepout_nets` 签核。PD 识别不认功耗缩写 `Pd - Power Dissipation` 与 USB PD，真 PD 靠 photodiode/光电二极管/BPW 系或裸 `PD` 认 |
 
 适配器按网名、位号、脚号补齐平铺的 `pin_nets` 和元件侧连接。先保留已有网络，再追加新出现的网络。网络只列位号时，可从元件侧原位补入脚号。元件侧显式引脚映射优先，否则取首次出现的连接。若功率网和采样网共享同一脚，网络侧保留两条记录。
 
