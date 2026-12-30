@@ -3,6 +3,10 @@
 # + HTML/SVG/patch 产物 + 多模型表。零第三方依赖, 离线可跑。
 # 用法: bash scripts/demo_e2e.sh [输出目录]   (默认 /tmp/optolint-demo)
 # 板路径可用环境变量覆盖: OPTO_BOARD / NORMAL_BOARD
+# 可选真板模式: REAL_BOARD=<本地第三方板路径> bash scripts/demo_e2e.sh [输出目录]
+#   对该板追加跑 validate+lint+HTML/SVG/patch 全流水线; 第三方工程文件只作本地
+#   只读输入、绝不入仓, 产物只写输出目录。未提供 REAL_BOARD 时明确打印跳过原因,
+#   其余五步行为不变; 跳过≠已签核 (skipped≠clean)。已提供但路径不存在则 FAIL。
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="${1:-/tmp/optolint-demo}"
@@ -61,6 +65,28 @@ cat <<'TABLE'
 | Google Gemma:free / MiMo | 429_SKIP(未测) | 否 |
 申报数=4家 (证据 ops/ev/MULTIMODEL_6Q.json)
 TABLE
+
+step "可选步 非自建真板全流水线 validate+lint+HTML/SVG/patch [THIRD_PARTY_LOCAL_ONLY]"
+if [ -z "${REAL_BOARD:-}" ]; then
+  echo "SKIP 未提供 REAL_BOARD: 跳过非自建真板步 (第三方工程文件不入仓, 须本地路径显式指定)"
+  echo "     用法: REAL_BOARD=<本地第三方板路径> bash scripts/demo_e2e.sh [输出目录]"
+  echo "     跳过≠已签核: 本步未跑, 不得据此宣称真板通过 (skipped≠clean)"
+elif [ ! -e "$REAL_BOARD" ]; then
+  echo "FAIL REAL_BOARD 路径不存在: $REAL_BOARD (已显式提供却找不到, 不静默跳过)"; FAIL=1
+else
+  echo "真板模式: $REAL_BOARD (本地只读输入, 产物只写 $OUT, 第三方文件不入仓)"
+  "$PY" "$ROOT/scripts/validate_eprj3_sample.py" --manifest "$OUT/real-manifest.json" \
+    "$REAL_BOARD" > "$OUT/real-validate.json"
+  rc=$?; echo "real validate EXIT=$rc"; [ "$rc" -eq 0 ] || FAIL=1
+  "$PY" "$ROOT/cli/optolint.py" lint "$REAL_BOARD" \
+    --html "$OUT/real.html" --svg "$OUT/real.svg" --patch "$OUT/real.patch.json" \
+    > "$OUT/real-lint.json"; check_lint real_board $?
+  grep -o '"score": [0-9]*' "$OUT/real-lint.json" | head -1
+  grep -o '"summary": "[^"]*"' "$OUT/real-lint.json" | head -1
+  for f in real-validate.json real-lint.json real.html real.svg real.patch.json; do
+    [ -s "$OUT/$f" ] || { echo "FAIL 缺真板产物 $f"; FAIL=1; }
+  done
+fi
 
 step "产物清单 $OUT"
 ls -l "$OUT"

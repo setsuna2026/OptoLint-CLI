@@ -83,6 +83,8 @@ cd OptoLint-CLI
 
 # 一键复现（双自建真板 [REAL_ENGINE_SELF_BUILT] 已入仓 samples/real_eprj3/，离线可跑）
 bash scripts/demo_e2e.sh
+# 可选真板模式（本地第三方板追加全流水线，文件不入仓；未提供则打印跳过原因，跳过≠已签核）
+REAL_BOARD=<本地第三方板路径> bash scripts/demo_e2e.sh
 
 # 仅测试需要（核心运行可跳过）
 pip install -r requirements.txt

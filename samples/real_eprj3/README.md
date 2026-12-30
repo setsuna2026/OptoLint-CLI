@@ -16,6 +16,7 @@
 ```bash
 bash scripts/demo_e2e.sh            # 默认读本目录双板
 OPTO_BOARD=<路径> NORMAL_BOARD=<路径> bash scripts/demo_e2e.sh   # 环境变量覆盖板路径
+REAL_BOARD=<本地第三方板路径> bash scripts/demo_e2e.sh   # 可选真板模式: 追加 validate+lint+HTML/SVG/patch; 第三方文件不入仓, 未提供时打印跳过原因 (跳过≠已签核)
 ```
 
 params 示例：双板各有 `params.example.json`（假设/典型值，非实测），
