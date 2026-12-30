@@ -6,10 +6,16 @@ CONN = re.compile(r"^(J|CN|BT|USB)\d", re.I)
 MODULE = re.compile(r"ESP32|MINI|MODULE|模组|L76K|SIM\d|NEO-|A9G|BC2\d", re.I)
 
 
+_UUID = re.compile(r"\b[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\b|\b[0-9a-fA-F]{8,}\b")
+
+
 def cap_f(comp):
-    """容值(F)：显式值串优先，其次型号三位码(104=100nF/475=4.7uF/226=22uF/330=33pF)。"""
-    text = part_text(comp, "model", "value", "name")
-    m = re.search(r"(\d+(?:\.\d+)?)\s*([pnuµμ]?)F\b", text, re.I)
+    """容值(F)：显式值串优先，其次型号三位码(104=100nF/475=4.7uF/226=22uF/330=33pF)。
+
+    attrs 里的 Device/Footprint 等 uuid 不参与匹配(WO-B43)：先剥 uuid/纯十六进制
+    长 token，显式值数字前须非字母数字，避免 uuid 尾部 0f/12f 被误读为 0F/12F。"""
+    text = _UUID.sub(" ", part_text(comp, "model", "value", "name"))
+    m = re.search(r"(?<![0-9A-Za-z])(\d+(?:\.\d+)?)\s*([pnuµμ]?)F\b", text, re.I)
     if m:
         return float(m[1]) * {"p": 1e-12, "n": 1e-9, "u": 1e-6,
                               "µ": 1e-6, "μ": 1e-6, "": 1.0}[m[2].lower()]
