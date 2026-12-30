@@ -1,5 +1,7 @@
 """安全读取坐标；解析 R/L/ARC 命令路径与 ploys/pourFill 字段，坏点整体跳过。"""
 import math
+try: from .command_path import command_points as _command, _nums
+except ImportError: from command_path import command_points as _command, _nums
 
 
 def get(payload, *keys):
@@ -12,41 +14,6 @@ def number(value):
     except (ValueError, TypeError, OverflowError): return None
     if not math.isfinite(result): return None
     return value if type(value) is int else result
-
-
-def _nums(values):
-    out = [number(v) for v in values]
-    return None if None in out else out
-
-
-def _command(raw):
-    """命令路径→点列：R/ELLIPSE 矩形、L 直线段、ARC 只取终点（弦近似）。"""
-    if isinstance(raw, (list, tuple)) and len(raw) == 1 and isinstance(raw[0], (list, tuple)):
-        raw = raw[0]  # POUR/ploys 的 [[\"R\",...]] 嵌套一层
-    if not isinstance(raw, (list, tuple)) or not raw: return None
-    if isinstance(raw[0], str):
-        cmd, args = raw[0].upper(), _nums(raw[1:])
-        if args is None: return None
-        if cmd in ("R", "RECT", "ELLIPSE") and len(args) >= 4:
-            x1, y1, x2, y2 = args[:4]
-            return [(x1, y1), (x2, y1), (x2, y2), (x1, y2)]
-        if cmd == "CIRCLE" and len(args) >= 3:
-            cx, cy, r = args[:3]
-            return [(cx - r, cy - r), (cx + r, cy - r), (cx + r, cy + r), (cx - r, cy + r)]
-        return None
-    # 扁平路径 [x,y,\"L\",x,y,...,\"ARC\",角度,x,y]（pourFill.path）
-    out, i = [], 0
-    while i < len(raw):
-        token = raw[i]
-        if isinstance(token, str):
-            cmd = token.upper(); i += 1
-            if cmd == "ARC": i += 1  # 跳过圆心角，只取终点
-            elif cmd not in ("L", "M"): return None
-            continue
-        pair = _nums(raw[i:i + 2])
-        if pair is None or len(pair) < 2: return None
-        out.append(tuple(pair)); i += 2
-    return out or None
 
 
 def points(payload):
