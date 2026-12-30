@@ -25,10 +25,10 @@ def _net_len_mm(nets, name):
                      ("length_mm", "trace_length_mm", "routed_length_mm", "length")
                      if isinstance(item.get(k), (int, float))), None)
     return None
-def check(components, nets, params=None):
+def check_with_state(components, nets, params=None):
     """检 PD 接同相端、反馈网络接错/缺失、高阻求和节点走线过长。"""
     limit = number(mapping(params).get("max_hiz_trace_mm"), 5.0)
-    alerts, comps = [], component_list(components)
+    alerts, comps, judged = [], component_list(components), 0
     alert = lambda lv, code, ref, net, msg: alerts.append(  # noqa: E731
         {"level": lv, "code": code, "refdes": ref, "net": net, "message": msg})
     for comp in comps:
@@ -36,6 +36,7 @@ def check(components, nets, params=None):
         for pin, net in pin_map(comp).items():
             if _role(pin): roles.setdefault(_role(pin), net)
         if "in-" not in roles or "out" not in roles: continue  # 认不出不判，防误报
+        judged += 1
         ref, in_n = comp.get("refdes"), roles["in-"]
         in_p, out = roles.get("in+"), roles["out"]
         for pd in comps:
@@ -55,4 +56,6 @@ def check(components, nets, params=None):
         if length is not None and length > limit:
             alert("warning", "TIA_HIZ_TRACE_TOO_LONG", ref, in_n,
                   f"高阻求和节点 {in_n} 走线 {length:g}mm 超上限 {limit:g}mm，易拾噪/增寄生电容")
-    return alerts
+    skips = [] if judged else [{"code": "TIA_NO_CANDIDATE", "reason": "未识别含IN-/OUT引脚的TIA候选,极性/反馈未签核(skipped非clean)"}]
+    return alerts, skips
+def check(components, nets, params=None): return check_with_state(components, nets, params)[0]

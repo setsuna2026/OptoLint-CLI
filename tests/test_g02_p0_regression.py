@@ -1,4 +1,4 @@
-"""WO-G02 七条 P0 黑盒回归：已修应绿，未修 xfail 注明（不冒充已修）。"""
+"""WO-G02 七条 P0 黑盒回归：已修应绿（不冒充已修）。"""
 import json, re, subprocess, sys
 from pathlib import Path
 import pytest
@@ -40,9 +40,14 @@ def test_p0_3_noise_nonpositive_bandwidth(bandwidth, signal):
 def test_p0_4_optocoupler_naming_honest():  # 光耦命名
     assert "中心距估算（非爬电/非 CTR）" in text("README.md")
 
-@pytest.mark.xfail(reason="P0-4未修:缺封装参数仍静默用DEFAULT_TABLE,无UNSOLVED", strict=False)
-def test_p0_4_unsolved_without_package_data():
-    assert "UNSOLVED" in text("rules/r_hv_clearance.py")
+def test_p0_4_unsolved_without_package_data():  # 缺封装参数不静默套默认表
+    sys.path.insert(0, str(ROOT)); from rules.r_hv_clearance import check
+    comps = [{"refdes": "U1", "model": "PC817", "x": 0, "y": 0},
+             {"refdes": "R5", "side": "lv", "x": 8, "y": 0}]  # 距离达标也不静默通过
+    alerts = check(comps, [], {"voltage_v": 250})
+    assert [(a["level"], a["code"]) for a in alerts] == [("warning", "HV_CLEARANCE_UNSOLVED")]
+    assert "UNSOLVED" in alerts[0]["message"] and "DEFAULT_TABLE" in alerts[0]["message"]
+    assert check(comps, [], {"voltage_v": 250, "clearance_table_mm": {250: 5.0}}) == []
 
 def test_p0_5_multimodel_single_count():  # 多模型口径
     blob = "\n".join(text(p) for p in DOCS)

@@ -2,7 +2,7 @@
   "conclusion": {
     "score": 60,
     "status": "fail",
-    "summary": "共跑 8 条规则：error 2、warning 0、info 0。"
+    "summary": "共跑 8 条规则：error 2、warning 0、info 0。三态triggered 1/skipped 1/clean 6(skipped≠clean)。"
   },
   "parameters": [
     {
@@ -16,6 +16,79 @@
       "status": "ok",
       "unit": "count",
       "value": 10
+    }
+  ],
+  "rules": [
+    {
+      "coverage": "reported",
+      "findings": 0,
+      "rule": "r_cs_resistor",
+      "skip_reasons": [],
+      "skipped": [],
+      "state": "clean"
+    },
+    {
+      "coverage": "reported",
+      "findings": 0,
+      "rule": "r_decouple",
+      "skip_reasons": [
+        "非U位号电源网器件不作锚点(heuristic_no_standard):R2;去重10->10,判距电容1个"
+      ],
+      "skipped": [
+        {
+          "code": "DECOUPLE_NON_U_ANCHOR_SKIPPED",
+          "reason": "非U位号电源网器件不作锚点(heuristic_no_standard):R2;去重10->10,判距电容1个"
+        }
+      ],
+      "state": "skipped"
+    },
+    {
+      "coverage": "reported",
+      "findings": 0,
+      "rule": "r_guard_ring",
+      "skip_reasons": [],
+      "skipped": [],
+      "state": "clean"
+    },
+    {
+      "coverage": "reported",
+      "findings": 0,
+      "rule": "r_hv_clearance",
+      "skip_reasons": [],
+      "skipped": [],
+      "state": "clean"
+    },
+    {
+      "coverage": "reported",
+      "findings": 0,
+      "rule": "r_keepout",
+      "skip_reasons": [],
+      "skipped": [],
+      "state": "clean"
+    },
+    {
+      "coverage": "reported",
+      "findings": 2,
+      "rule": "r_led_current",
+      "skip_reasons": [],
+      "skipped": [],
+      "state": "triggered"
+    },
+    {
+      "coverage": "reported",
+      "findings": 0,
+      "rule": "r_pd_dist",
+      "skip_reasons": [],
+      "skipped": [],
+      "state": "clean"
+    },
+    {
+      "coverage": "reported",
+      "findings": 0,
+      "rule": "r_tia_polarity",
+      "skip_reasons": [],
+      "skipped": [],
+      "state": "clean"
     }
   ],
   "suggestions": [],

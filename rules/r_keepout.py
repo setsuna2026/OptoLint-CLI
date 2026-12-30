@@ -20,8 +20,7 @@ def _rects(params):
 
 def _hits(x1, y1, x2, y2, rect):
     """Liang-Barsky：线段与矩形（含边界、穿过）相交。"""
-    rx0, ry0, rx1, ry1 = rect
-    dx, dy, t0, t1 = x2 - x1, y2 - y1, 0.0, 1.0
+    rx0, ry0, rx1, ry1 = rect; dx, dy, t0, t1 = x2 - x1, y2 - y1, 0.0, 1.0
     if number(dx) is None or number(dy) is None: return False
     for p, q in ((-dx, x1 - rx0), (dx, rx1 - x1), (-dy, y1 - ry0), (dy, ry1 - y1)):
         if p == 0:
@@ -47,20 +46,21 @@ def _segments(nets):
                 coords = tuple(map(coordinate, (*a, *b)))
                 if None not in coords: yield node.get("name") or node.get("net"), *coords
 
-def check(components, nets, params=None):
-    params = mapping(params)
-    rects, exempt, alerts = _rects(params), names(params.get("keepout_exempt")), []
-    if not rects: return []
+def check_with_state(components, nets, params=None):
+    params = mapping(params); rects, exempt, alerts = _rects(params), names(params.get("keepout_exempt")), []; judged = 0
+    if not rects: return [], [{"code": "KEEPOUT_NO_RECT", "reason": "未给keepout/optical_window矩形,光窗未签核(skipped非clean)"}]
     for c in component_list(components):
-        ref, x, y = c.get("refdes"), coordinate(c.get("x")), coordinate(c.get("y"))
+        ref, x, y = c.get("refdes"), coordinate(c.get("x")), coordinate(c.get("y")); judged += x is not None and y is not None
         if ref not in exempt and x is not None and y is not None and any(
                 rx0 <= x <= rx1 and ry0 <= y <= ry1 for rx0, ry0, rx1, ry1 in rects):
             alerts.append({"level": "error", "code": "KEEPOUT_COMPONENT",
                            "refdes": ref, "net": None, "message":
                            f"元件 {ref} 位于光窗 Keepout 区内({x},{y})，会遮挡光路，请移出"})
     for net, x1, y1, x2, y2 in _segments(nets):
+        judged += 1
         if any(_hits(x1, y1, x2, y2, r) for r in rects):
             alerts.append({"level": "error", "code": "KEEPOUT_TRACE",
                            "refdes": None, "net": net, "message":
                            f"网络 {net} 走线穿过光窗 Keepout 区({x1},{y1})->({x2},{y2})，请绕行"})
-    return alerts
+    return alerts, ([] if judged else [{"code": "KEEPOUT_NO_GEOMETRY", "reason": "有keepout矩形但无元件坐标/走线段可判,未签核(skipped非clean)"}])
+def check(components, nets, params=None): return check_with_state(components, nets, params)[0]

@@ -21,7 +21,7 @@ def _warn(code, net, refs, message):
             "net": _name(net) or None, "message": message}
 
 
-def check(components, nets, params=None):
+def check_with_state(components, nets, params=None):
     params, nets = mapping(params), net_list(nets)
     # 不将未知位号混入排序，也不能把两个缺位号的元件当成同一元件。
     comps = [c for c in component_list(components) if c.get("refdes")]
@@ -30,7 +30,7 @@ def check(components, nets, params=None):
     guard_names = names(params.get("guard_ring_nets"))
     keepout_names = names(params.get("pour_keepout_nets"))
     guards = [net_refs(n) for n in nets if "GUARD" in _name(n).upper()]
-    warnings = []
+    warnings, judged = [], 0
     for net in nets:
         name, refs = _name(net), net_refs(net)
         refs |= {c["refdes"] for c in comps if name in pin_map(c).values()}
@@ -39,6 +39,7 @@ def check(components, nets, params=None):
         if not is_hi or "GUARD" in name.upper() or (
                 _REF.search(name) and name not in hi_names):
             continue
+        judged += 1
         has_guard = bool(net.get("guard_ring") or net.get("has_guard_ring")
                          or name in guard_names
                          or any(g & refs for g in guards))
@@ -53,4 +54,6 @@ def check(components, nets, params=None):
             warnings.append(_warn("POUR_NOT_KEPT_OUT", net, refs,
                 f"高阻节点 {name} 下方/周围有铺铜但未挖空,寄生电容增大且漏电风险上升,"
                 "建议在输入节点区域做铺铜挖空(keepout)"))
-    return warnings
+    skips = [] if judged else [{"code": "GUARD_NO_HIZ_NETS", "reason": "未识别高阻节点(无high_z_nets/网名/PD+U同网证据),保护环未签核(skipped非clean)"}]
+    return warnings, skips
+def check(components, nets, params=None): return check_with_state(components, nets, params)[0]

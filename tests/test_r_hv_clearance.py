@@ -12,21 +12,24 @@ def lv(refdes, x, y=0, **kw):
     return {"refdes": refdes, "side": "lv", "x": x, "y": y, **kw}
 
 
-def test_good_opto_far_from_lv():
-    assert check([OPTO, lv("R5", 8)], [], {"voltage_v": 250}) == []
+def test_good_opto_far_from_lv():  # 距离达标但缺封装参数:仅 UNSOLVED warning,不静默通过
+    alerts = check([OPTO, lv("R5", 8)], [], {"voltage_v": 250})
+    assert [(a["level"], a["code"]) for a in alerts] == [("warning", "HV_CLEARANCE_UNSOLVED")]
+    assert "UNSOLVED" in alerts[0]["message"] and "DEFAULT_TABLE" in alerts[0]["message"]
 
 
 def test_good_boundary_equal_required():
-    assert check([OPTO, lv("R5", 5)], [], {"voltage_v": 250}) == []
+    alerts = check([OPTO, lv("R5", 5)], [], {"voltage_v": 250})
+    assert [a["code"] for a in alerts] == ["HV_CLEARANCE_UNSOLVED"]  # 等距不报 error,仍 UNSOLVED
 
 
 def test_bad_opto_too_close_to_lv():
     alerts = check([OPTO, lv("R5", 3)], [], {"voltage_v": 250})
-    assert len(alerts) == 1
-    a = alerts[0]
+    assert [a["code"] for a in alerts] == ["HV_CLEARANCE_UNSOLVED", "HV_CLEARANCE"]
+    a = alerts[1]
     assert (a["level"], a["code"], a["refdes"]) == ("error", "HV_CLEARANCE", "U1")
     assert "R5" in a["message"] and "3.00mm" in a["message"] and "5.00mm" in a["message"]
-    assert "默认工程估算间距(未按IEC 60664认证)" in a["message"]
+    assert "UNSOLVED(缺封装爬电/开槽参数,来源=DEFAULT_TABLE)默认工程估算间距(未按IEC 60664认证)" in a["message"]
     assert all(word in a["message"] for word in ("中心距", "元件间距", "近似", "非爬电距离", "非电气间隙"))
     assert "爬电要求" not in a["message"]
 
@@ -52,11 +55,11 @@ def test_custom_table_and_override():
 
 def test_mil_unit_and_package_size():
     comps = [OPTO, lv("R5", 100)]  # 100mil=2.54mm<5mm
-    assert len(check(comps, [], {"coord_unit": "mil"})) == 1
+    assert [a["code"] for a in check(comps, [], {"coord_unit": "mil"})] == ["HV_CLEARANCE_UNSOLVED", "HV_CLEARANCE"]
     big = [dict(OPTO, width_mm=4, height_mm=3), lv("R5", 6, width_mm=4, height_mm=3)]
     alerts = check(big, [], {"voltage_v": 250})
-    assert len(alerts) == 1 and "1.00mm" in alerts[0]["message"]  # 中心6-半径2.5*2=1mm
-    assert all(word in alerts[0]["message"] for word in ("近似", "非爬电距离", "非电气间隙"))
+    assert len(alerts) == 2 and "1.00mm" in alerts[1]["message"]  # 中心6-半径2.5*2=1mm
+    assert all(word in alerts[1]["message"] for word in ("近似", "非爬电距离", "非电气间隙"))
 
 
 def test_unknown_side_or_missing_xy_skipped():

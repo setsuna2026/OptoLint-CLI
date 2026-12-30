@@ -10,8 +10,7 @@ def _num(v):  # 数值或'0R1'/'286mΩ'/'1k'/'250mW'->float,无法解析None
     return number(m[1], scale={"": 1, "k": 1e3, "K": 1e3, "M": 1e6, "m": 1e-3}[m[2]]) if m else None
 
 def _get(comp, keys):
-    low = {as_text(k).lower(): v for k, v in {**mapping(comp.get("attrs")), **comp}.items()}
-    return next((low[k] for k in keys if low.get(k) not in (None, "")), None)
+    low = {as_text(k).lower(): v for k, v in {**mapping(comp.get("attrs")), **comp}.items()}; return next((low[k] for k in keys if low.get(k) not in (None, "")), None)
 
 def _is_cs(comp, wanted):
     ref = str(comp.get("refdes") or "")
@@ -31,16 +30,16 @@ def _kelvin_ok(ref, netlist):  # 两端各有独立采样网络(网名含sense/k
             sense_nets += 1; covered.update(p for p in mine if p)
     return len(covered) >= 2 or (not covered and sense_nets >= 2)
 
-def check(components, nets, params=None):
+def check_with_state(components, nets, params=None):
     params, alarms = mapping(params), []; wanted = names(params.get("refdes") or params.get("cs_refdes") or params.get("sense_refdes")); comps = component_list(components)
     targets = [c for c in comps if _is_cs(c, wanted)]
     if not targets:
         # 适用性门控:无恒流证据(指定位号/目标电流参数/恒流驱动描述)不报,普通板无检测电阻属正常。
         keys = ("target_current_a", "i_target_a", "iled_a", "sense_voltage_v", "vref_v", "vcs_v", "expected_resistance_ohm"); text = " ".join(as_text(_get(c, [k]) or "") for c in comps for k in ("role", "type", "name", "model", "description", "功能", "描述"))
         if not (wanted or any(params.get(k) is not None for k in keys)
-                or re.search(r"恒流|constant.?current|led.?driver|驱动.*led", text, re.I)): return []
-        return [{"level": "error", "code": "CS_RESISTOR_NOT_FOUND", "refdes": None, "net": None,
-                 "message": "未找到恒流检测电阻(params.refdes或RCS*/sense描述)"}]
+                or re.search(r"恒流|constant.?current|led.?driver|驱动.*led", text, re.I)):
+            return [], [{"code": "CS_NO_CONSTANT_CURRENT_EVIDENCE", "reason": "无检测电阻且无恒流证据,未签核(skipped非clean)"}]
+        return [{"level": "error", "code": "CS_RESISTOR_NOT_FOUND", "refdes": None, "net": None, "message": "未找到恒流检测电阻(params.refdes或RCS*/sense描述)"}], []
     i_t = _num(params.get("target_current_a") or params.get("i_target_a") or params.get("iled_a")); v_s = _num(params.get("sense_voltage_v") or params.get("vref_v") or params.get("vcs_v"))
     r_exp = _num(params.get("expected_resistance_ohm")) or (number(v_s / i_t) if v_s and i_t else None)
     def frac(keys, default):
@@ -65,4 +64,5 @@ def check(components, nets, params=None):
         if not _kelvin_ok(ref, netlist):
             add("warning", "CS_KELVIN_MISSING", "检测电阻两端无独立开尔文采样网络,功率走线压降将计入采样误差",
                 net=next((n for n, pins in netlist if any(x == ref for x, _ in pins)), None))
-    return alarms
+    return alarms, []
+def check(components, nets, params=None): return check_with_state(components, nets, params)[0]

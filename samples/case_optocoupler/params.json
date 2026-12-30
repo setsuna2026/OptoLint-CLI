@@ -6,5 +6,8 @@
  "max_hiz_trace_mm": 5.0,
  "max_pd_opamp_dist_mm": 10.0,
  "coord_unit": "mm",
- "voltage_v": 400
+ "voltage_v": 400,
+ "clearance_table_mm": {
+  "400": 8.0
+ }
 }

@@ -17,7 +17,7 @@ def _xy(comp, scale):
     return None if None in point else point
 
 
-def check(components, nets, params=None):
+def check_with_state(components, nets, params=None):
     params, comps = mapping(params), component_list(components)
     links = [(n, net_refs(n)) for n in net_list(nets)]
     pd_named = names(params.get("pd_refdes"))
@@ -51,4 +51,6 @@ def check(components, nets, params=None):
                 "message": f"PD {pd.get('refdes')} 与运放 {amp.get('refdes')} 间距 "
                            f"{dist:.1f}mm 超过上限 {limit:.1f}mm,高阻走线过长易拾噪/"
                            "增寄生电容,建议 PD 紧贴运放输入端布局"})
-    return warnings
+    skips = ([{"code": "PD_NO_PD", "reason": "未识别光电二极管(pd_refdes/型号关键词),PD-运放间距未签核(skipped非clean)"}] if not pds else [{"code": "PD_NO_OPAMP", "reason": "有PD但未识别运放(opamp_refdes/型号/U位号),间距未签核(skipped非clean)"}] if not amps else [])
+    return warnings, skips
+def check(components, nets, params=None): return check_with_state(components, nets, params)[0]

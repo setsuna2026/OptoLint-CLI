@@ -21,5 +21,8 @@
  },
  "keepout_exempt": [
   "D1"
- ]
+ ],
+ "clearance_table_mm": {
+  "250": 5.0
+ }
 }

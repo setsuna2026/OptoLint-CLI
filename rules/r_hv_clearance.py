@@ -6,7 +6,9 @@
 #   > 型号关键词(光耦按高压侧隔离器件计);判不出侧别或无坐标跳过。
 # 3)最小间距:params clearance_table_mm={电压V:间距mm}或[[V,mm],...],按
 #   工作电压(voltage_v/isolation_voltage_v,默认250)取不小于它的最小档;
-#   未给表用DEFAULT_TABLE工程估算。它不靠IEC名义,不是IEC 60664爬电表,
+#   未给表且无min_clearance_mm:缺封装爬电/开槽参数,报warning级
+#   HV_CLEARANCE_UNSOLVED并明示来源=DEFAULT_TABLE工程估算,不静默套用、
+#   不据此判定安规通过。它不靠IEC名义,不是IEC 60664爬电表,
 #   未建污染等级/材料组(CTI)/基本或加强绝缘,不能宣称符合IEC 60664;
 #   min_clearance_mm可直接覆盖。间距>=估算要求不报,小于报error。
 # 待办:光耦须读具体封装数据手册的外部爬电/电气间隙(UL 1577、IEC/EN
@@ -26,8 +28,7 @@ def _side_word(text):
 
 
 def _voltage_side(row, threshold):
-    volt = number(row.get("voltage_v"))
-    return None if volt is None else ("hv" if volt > threshold else "lv")
+    volt = number(row.get("voltage_v")); return None if volt is None else ("hv" if volt > threshold else "lv")
 
 
 def _net_map(nets, threshold):
@@ -67,24 +68,26 @@ def _dist(hv, lv, scale):
     return dist
 
 
-def check(components, nets=None, params=None):
-    """返回告警[{level,code,refdes,net,message}],无违规返回[]。"""
-    params = mapping(params); threshold = number(params.get("hv_threshold_v"), 60)
-    required = _required(params); scale = UNIT_MM.get(as_text(params.get("coord_unit", "mm")), 1.0)
-    if required is None: return []
-    basis = ("用户给定间距要求(未按IEC 60664认证)" if params.get("min_clearance_mm") is not None
-             or params.get("clearance_table_mm") else "默认工程估算间距(未按IEC 60664认证)")
+def check_with_state(components, nets=None, params=None):
+    """返回告警[{level,code,refdes,net,message}],无违规且参数齐全返回[]。"""
+    params = mapping(params); threshold = number(params.get("hv_threshold_v"), 60); required = _required(params)
+    scale = UNIT_MM.get(as_text(params.get("coord_unit", "mm")), 1.0); user_given = params.get("min_clearance_mm") is not None or bool(params.get("clearance_table_mm")); basis = "用户给定间距要求(未按IEC 60664认证)" if user_given else "UNSOLVED(缺封装爬电/开槽参数,来源=DEFAULT_TABLE)默认工程估算间距(未按IEC 60664认证)"
+    if required is None: return [], [{"code": "HV_NO_REQUIREMENT", "reason": "间距要求无法解析(min_clearance_mm/clearance_table_mm/电压),隔离间距未签核(skipped非clean)"}]
+
     net_map = _net_map(nets, threshold)
-    placed = [(side, net, c) for c in component_list(components)
-              if number(c.get("x")) is not None and number(c.get("y")) is not None
-              for side, net in [_classify(c, params, net_map, threshold)] if side]
-    alerts = []
-    for _, hv_net, hv in (p for p in placed if p[0] == "hv"):
-        for _, lv_net, lv in (p for p in placed if p[0] == "lv"):
+    placed = [(side, net, c) for c in component_list(components) if number(c.get("x")) is not None
+              and number(c.get("y")) is not None for side, net in [_classify(c, params, net_map, threshold)] if side]
+    hv_side = [p for p in placed if p[0] == "hv"]; lv_side = [p for p in placed if p[0] == "lv"]; alerts = []
+    if not user_given and hv_side and lv_side: alerts.append({"level": "warning", "code": "HV_CLEARANCE_UNSOLVED",
+        "refdes": hv_side[0][2].get("refdes"), "net": hv_side[0][1] or "", "message": f"UNSOLVED:{hv_side[0][2].get('refdes')}缺封装爬电/开槽参数,已套用DEFAULT_TABLE默认工程估算{required:.2f}mm(非爬电距离、非电气间隙,未按IEC 60664认证),不能据此判定安规通过;请给clearance_table_mm/min_clearance_mm或按封装数据手册复核"})
+    for _, hv_net, hv in hv_side:
+        for _, lv_net, lv in lv_side:
             dist = _dist(hv, lv, scale)
             if dist < required:
                 alerts.append({"level": "error", "code": "HV_CLEARANCE", "refdes": hv.get("refdes"),
                     "net": hv_net or lv_net or "", "message": f"{hv.get('refdes')}(高压/光耦侧)与"
                     f"{lv.get('refdes')}(低压侧)中心距/元件间距近似{dist:.2f}mm（非爬电距离、非电气间隙）"
                     f"<{basis}{required:.2f}mm,请拉开布局或开槽并按适用安规复核"})
-    return alerts
+    skips = [] if hv_side and lv_side else [{"code": "HV_NO_HV_LV_PAIR", "reason": f"可判高压侧{len(hv_side)}/低压侧{len(lv_side)}个(须侧别+坐标),无配对未签核(skipped非clean)"}]
+    return alerts, skips
+def check(components, nets=None, params=None): return check_with_state(components, nets, params)[0]
