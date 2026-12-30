@@ -36,7 +36,7 @@ demo 流水线 = `scripts/demo_e2e.sh` 五步：①validate_eprj3_sample 结构�
 
 ## 3. 缺口（如实标注，不计入绑定结论）
 
-- 【缺口】**非端到端实调**：现有证据只证明四家模型输出的工具调用 JSON 通过 schema/参数 drift 校验（`schema_ok/drift/raw`），没有把任一家的返回 JSON 实际喂入 `demo_e2e.sh` 或 `cli/optolint.py calc/lint` 执行并比对产物的记录。demo_e2e ⑤ 仍是静态打印的冻结 3 题表，未更新为 6 题、也不在运行时调用模型。
+- 【缺口】**非端到端实调**：现有证据只证明四家模型输出的工具调用 JSON 通过 schema/参数 drift 校验（`schema_ok/drift/raw`），没有把任一家的返回 JSON 实际喂入 `demo_e2e.sh` 或 `cli/optolint.py calc/lint` 执行并比对产物的记录。demo_e2e ⑤ 是静态打印的冻结 6 题表（WO-B09b 已同步 6 题口径）、不在运行时调用模型。
 - 【缺口】**calc 金标未逐家比对**：冻结题参数（如 tia cin_f=2e-11/rf_ohm=1e5）与 demo_e2e ④ 内置 calc-input（如 tia cin_f=1e-11/target_gain_ohm=10000）不同；证据中无「模型参数 → calc 实跑数值 → 独立手算金标」逐家对照表。
 - 【缺口】**lint 题非真板**：两道 lint 题对象为 `samples/bad`、`samples/case_optocoupler`；真板（audit 非自建 + 两自建板）lint 由本地流水线跑（WO-A6b，HEAD 9efe59c 脏树结果、非 604119b clean 复现），模型未对真板下过调用。
 - 【缺口】**6 题轮调用日志粒度**：`MULTIMODEL_6Q.json` 只有每格 raw/attempts/seconds，无 http_status/usage 明细（3 题轮 WO-N17 有 `raw_calls`）；不补造。

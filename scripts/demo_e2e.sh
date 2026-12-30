@@ -47,17 +47,19 @@ JSON
 rc=$?; echo "calc EXIT=$rc"; [ "$rc" -eq 0 ] || FAIL=1
 cat "$OUT/calc.json"
 
-step "5/5 多模型兼容表 (冻结3题集, 2026-12-31实测, 仅3/3计入)"
+step "5/5 多模型兼容表 (冻结6题集, 2026-12-31实测, 仅6/6计入)"
 cat <<'TABLE'
-| 厂商/模型 | calc_tia | calc_link | lint_project | 计入 |
-|---|---|---|---|---|
-| 腾讯混元 hy4 | PASS | PASS | PASS | 是 |
-| NVIDIA Nemotron-3-Ultra:free (OpenRouter) | PASS | PASS | PASS | 是 |
-| 七牛 conatus-free | PASS | PASS | PASS | 是 |
-| DeepSeek-V4.1-Flash:free | PASS | PASS | PASS | 是 |
-| 智谱 glm-4.7-flash | 429_SKIP | - | - | 否(未测) |
-| Google Gemma:free / MiMo | 429_SKIP | 429_SKIP | 429_SKIP | 否(未测) |
-申报数=4家 (证据 ops/ev/WO-N17.json + MULTIMODEL_OVERNIGHT.json)
+冻结6题: calc_tia / calc_link / lint_project / calc_noise / calc_led / lint_patch_optocoupler
+6题集SHA256=f04972e53921da0f15990f2b6a0c7adf52805a71a6fd305ab46018c2ae8b1e27
+| 厂商/模型 | 6题结果 | 计入 |
+|---|---|---|
+| 腾讯混元 hy4 | PASS 6/6 | 是 |
+| NVIDIA Nemotron-3-Ultra:free (OpenRouter) | PASS 6/6 | 是 |
+| 七牛 conatus-free | PASS 6/6 | 是 |
+| DeepSeek-V4.1-Flash:free | PASS 6/6 | 是 |
+| 智谱 glm-4.7-flash | 429_SKIP(未测) | 否 |
+| Google Gemma:free / MiMo | 429_SKIP(未测) | 否 |
+申报数=4家 (证据 ops/ev/MULTIMODEL_6Q.json)
 TABLE
 
 step "产物清单 $OUT"
