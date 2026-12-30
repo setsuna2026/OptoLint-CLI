@@ -13,8 +13,11 @@ def _role(name):
 def _is_pd(comp, input_nets):
     text = " ".join(as_text(comp.get(k) or "") for k in ("kind", "type", "model")).lower()
     ref = str(comp.get("refdes") or "")
-    return any(k in text for k in PD_KEYS) or (
-        ref[:1] == "D" and bool(set(pin_map(comp).values()) & input_nets))
+    if any(k in text for k in PD_KEYS): return True
+    # LED 是发光器件非光电二极管（型号含 LED/发光二极管或 LED 位号），不认 PD；
+    # 仅 D 位号+碰输入网不足以区分 LED 与 PD，明示 LED 时以型号为准。
+    if "led" in text or "发光二极管" in text or ref.upper().startswith("LED"): return False
+    return ref[:1] == "D" and bool(set(pin_map(comp).values()) & input_nets)
 def _net_len_mm(nets, name):
     item = nets.get(name) if isinstance(nets, dict) else next(
         (x for x in items(nets) if isinstance(x, dict)
@@ -40,7 +43,10 @@ def check_with_state(components, nets, params=None):
         ref, in_n = comp.get("refdes"), roles["in-"]
         in_p, out = roles.get("in+"), roles["out"]
         for pd in comps:
-            if in_p and _is_pd(pd, {in_n, in_p}) and in_p in pin_map(pd).values():
+            # PD 一端接 in- 求和节点、另一端接 in+ 网（多为 GND/VREF 偏置参考）
+            # 是零偏/反偏正常拓扑，信号电流入 in-，不报；仅 PD 碰 in+ 而
+            # 完全不接 in- 才是误接同相端。
+            if in_p and _is_pd(pd, {in_n, in_p}) and in_p in (pd_nets := set(pin_map(pd).values())) and in_n not in pd_nets:
                 alert("error", "TIA_PD_ON_NONINVERTING", pd.get("refdes"), in_p,
                       f"光电二极管 {pd.get('refdes')} 接运放 {ref} 同相端，应接反相求和节点 {in_n}")
         fb = [c for c in comps if (c.get("refdes") or "").startswith(("R", "C"))

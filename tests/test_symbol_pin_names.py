@@ -34,12 +34,11 @@ def test_opto_tia_unlocked_result_as_is():
     assert u1["pins"]["Out"] == "TIA_OUT" and u1["pins"]["2"] == "PD_IN_N"
     alerts, skips = check_with_state(proj["components"], proj["nets"], proj["params"])
     assert skips == []  # 不再 TIA_NO_CANDIDATE
-    # 如实冻结：PD_IN_N 段长求和 29.4mm>5mm 触发走线告警；D1/D2 被判接同相端
-    # 【缺口】疑似规则误报：D1 阳极接 GND(=+In 网)本是反偏正常拓扑、D2 是 LED
-    # 非 PD，规则 _is_pd 仅凭 D 位号+碰 GND 即认 PD，待裁决修规则，本单不改。
+    # PD_IN_N 段长求和 29.4mm>5mm 触发走线告警（可信）；D1 阴极接 PD_IN_N、
+    # 阳极接 GND(=+In 网)是零偏正常拓扑，D2 是 LED 非 PD，WO-B48 修规则后
+    # 两条 TIA_PD_ON_NONINVERTING 误报消除，只剩走线 warning。
     assert sorted((a["code"], a["refdes"]) for a in alerts) == [
-        ("TIA_HIZ_TRACE_TOO_LONG", "U1"), ("TIA_PD_ON_NONINVERTING", "D1"),
-        ("TIA_PD_ON_NONINVERTING", "D2")]
+        ("TIA_HIZ_TRACE_TOO_LONG", "U1")]
 
 
 def test_normal_ldo_no_false_tia():
