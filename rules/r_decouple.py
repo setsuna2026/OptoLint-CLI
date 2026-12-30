@@ -2,8 +2,7 @@
 电容=位号C开头（decouple_caps可指定）；nets={网名:[引脚]}或[{name,pins}]，引脚{refdes,x?,y?}/(refdes,pin)/"U1.3"；
 电源网匹配VCC/VDD/3V3/5V等（power_nets覆盖）；power_pins=[{refdes,x,y,net?}]直给优先；max_dist_mm默认5.0。
 只判接电源网的电容：已知所连网络且无一电源网者（反馈/耦合电容）跳过不报；decouple_caps明示者照判。"""
-import math, re
-from rules._inputs import component_list, items, mapping, names, net_list, net_pins, number
+import math, re; from rules._inputs import component_list, items, mapping, names, net_list, net_pins, number
 _POWER = re.compile(r"(VCC|VDD|AVDD|DVDD|VBAT|VIN|3V3|5V|1V8|\+)", re.I)
 
 
@@ -19,25 +18,28 @@ def _power_pins(raw):
 
 
 def check(components, nets, params=None):
-    params, comps = mapping(params), component_list(components)
-    max_d = number(params.get("max_dist_mm"), 5.0)
+    params, comps = mapping(params), component_list(components); max_d = number(params.get("max_dist_mm"), 5.0)
+    # 只用PCB坐标:有source_file时原理图(.esch2)坐标不参与距离;同refdes去重优先PCB条目。
+    dedup = {}
+    for c in comps:
+        ref, old = c.get("refdes"), dedup.get(c.get("refdes"))
+        if old is None or (str(c.get("source_file", "")).lower().endswith(".epcb2") and not str(old.get("source_file", "")).lower().endswith(".epcb2")): dedup[ref] = c
+    has_pcb = any(str(c.get("source_file", "")).lower().endswith(".epcb2") for c in dedup.values()); comps = [c for c in dedup.values() if not (has_pcb and str(c.get("source_file", "")).lower().endswith(".esch2"))]
     by_ref = {c.get("refdes"): c for c in comps}
     pins = [(n.get("name") or n.get("net"), p["refdes"], p.get("x"), p.get("y"))
             for n in net_list(nets) for p in net_pins(n)]
     cap_nets = {}
-    for net, ref, _, _ in pins:
-        cap_nets.setdefault(ref, set()).add(net)
+    for net, ref, _, _ in pins: cap_nets.setdefault(ref, set()).add(net)
     power_nets, selected = names(params.get("power_nets")), names(params.get("decouple_caps"))
     def is_power(net):
         return net in power_nets if power_nets else bool(net and _POWER.search(net))
     power = list(_power_pins(params.get("power_pins")))
     if not power:
         for net, ref, x, y in pins:
-            is_p = is_power(net)
-            comp = by_ref.get(ref) or {}
-            px = number(x, number(comp.get("x")))
-            py = number(y, number(comp.get("y")))
-            if is_p and not str(ref or "").startswith("C") and px is not None and py is not None:
+            is_p = is_power(net); comp = by_ref.get(ref) or {}
+            px = number(x, number(comp.get("x"))); py = number(y, number(comp.get("y")))
+            # 电源引脚只认IC(U位号),电阻/连接器/电感同网不算电源脚;显式power_pins不受此限。
+            if is_p and re.match(r"U\d", str(ref or "")) and px is not None and py is not None:
                 power.append((net, ref, px, py))
     caps = [c for c in comps if c.get("refdes") in selected] if selected \
         else [c for c in comps if re.match(r"C\d", str(c.get("refdes") or ""))]
@@ -55,8 +57,7 @@ def check(components, nets, params=None):
                            "refdes": ref, "net": None, "message":
                            f"{ref} 无同网电源引脚坐标，无法核退耦距离"})
             continue
-        net, pref, px, py = min(cand, key=lambda p: math.hypot(cx - p[2], cy - p[3]))
-        dist = math.hypot(cx - px, cy - py)
+        net, pref, px, py = min(cand, key=lambda p: math.hypot(cx - p[2], cy - p[3])); dist = math.hypot(cx - px, cy - py)
         if dist > max_d:
             alerts.append({"level": "warning" if dist <= 2 * max_d else "error",
                            "code": "DECOUPLE_FAR", "refdes": ref, "net": net,

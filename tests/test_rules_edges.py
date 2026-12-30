@@ -62,6 +62,6 @@ def test_rule_edges(rule, code, case):
         assert all(a[k] is None or isinstance(a[k], str) for k in ("refdes", "net"))
     codes = {a["code"] for a in alerts}
     if case == "empty":
-        assert codes == ({"CS_RESISTOR_NOT_FOUND"} if rule is r_cs_resistor else set())
+        assert codes == set()  # WO-L13:无恒流证据空板不报CS_RESISTOR_NOT_FOUND
     else:
         assert code in codes  # 坏记录不能阻止同批有效记录的检查

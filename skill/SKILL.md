@@ -47,7 +47,7 @@ PD 间距、退耦、光窗 Keepout),输出报告 JSON 对齐 `schemas/report.js
 level/code/refdes 位号/net 网络/message)、`suggestions[]`。
 exit 按 status:pass 0 / warn 1 / fail 2;坏输入 exit 3 且
 `error.code=INVALID_INPUT`。示例:`lint samples/synth_tia` 合成样本
-故意埋故障,预期 fail exit 2;`lint samples/bad --svg /tmp/bad.svg
+埋保护环故障,预期 warn exit 1(WO-L13门控后无恒流证据不报CS error);`lint samples/bad --svg /tmp/bad.svg
 --patch /tmp/bad.patch.json` 同时出高亮图与修正建议。
 
 ## Agent 纪律

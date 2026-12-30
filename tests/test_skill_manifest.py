@@ -51,5 +51,5 @@ def test_examples_run():
         if ex["command"] == "calc":
             assert payload["ok"] is True and payload["result"], payload
         else:
-            assert payload["conclusion"]["status"] == "fail", payload
+            assert payload["conclusion"]["status"] == "warn", payload  # WO-L13门控后synth_tia仅保护环warning
             assert payload["warnings"], payload

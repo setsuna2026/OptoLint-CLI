@@ -1,8 +1,6 @@
 """恒流检测电阻签核:阻值与目标电流匹配、功耗降额、开尔文采样。components=[{refdes,value_ohm|value|attrs,rated_power_w|attrs{Power,Package},role/model}],检测电阻由params.refdes指定或位号RCS*/RSENSE*、描述含sense/shunt/检测/采样识别;nets={网名:[(位号,引脚)]}或[{name,pins}];params={target_current_a,sense_voltage_v|expected_resistance_ohm,tolerance_frac=.05,derating_frac=.5};返回[{level,code,refdes,net,message}]。"""
-import math, re
-from rules._inputs import as_text, component_list, mapping, names, net_list, net_pins, number
-_SENSE, _ID = re.compile(r"sense|kelvin|isen|cs[_]?[pn+\-]|采样|检测", re.I), re.compile(r"^R(CS|SENSE|ISEN|SHUNT)", re.I)
-_PKG_W = {"0402": .0625, "0603": .1, "0805": .125, "1206": .25, "1210": .5, "2512": 1.0}  # 封装->额定W
+import math, re; from rules._inputs import as_text, component_list, mapping, names, net_list, net_pins, number
+_SENSE, _ID = re.compile(r"sense|kelvin|isen|cs[_]?[pn+\-]|采样|检测", re.I), re.compile(r"^R(CS|SENSE|ISEN|SHUNT)", re.I); _PKG_W = {"0402": .0625, "0603": .1, "0805": .125, "1206": .25, "1210": .5, "2512": 1.0}  # 封装->额定W
 
 def _num(v):  # 数值或'0R1'/'286mΩ'/'1k'/'250mW'->float,无法解析None
     if not isinstance(v, str): return number(v)
@@ -17,7 +15,7 @@ def _get(comp, keys):
 
 def _is_cs(comp, wanted):
     ref = str(comp.get("refdes") or "")
-    if wanted: return ref in wanted
+    if wanted: return ref in wanted  # 指定位号优先
     text = " ".join(as_text(_get(comp, [k]) or "") for k in ("role", "type", "name", "model", "description", "功能", "描述"))
     return bool(_ID.match(ref)) or bool(re.search(r"sense|shunt|检测电阻|采样电阻|恒流", text, re.I))
 
@@ -27,17 +25,20 @@ def _norm_nets(nets):
 
 def _kelvin_ok(ref, netlist):  # 两端各有独立采样网络(网名含sense/kelvin/cs±或连CS±/SENSE引脚)
     covered, sense_nets = set(), 0
-    for name, pins in netlist:
+    for name, pins in netlist:  # 逐网核采样覆盖
         mine = [pin for r, pin in pins if r == ref]
         if mine and (_SENSE.search(name) or all(r == ref or _SENSE.search(pin) for r, pin in pins)):
             sense_nets += 1; covered.update(p for p in mine if p)
     return len(covered) >= 2 or (not covered and sense_nets >= 2)
 
 def check(components, nets, params=None):
-    params, alarms = mapping(params), []
-    wanted = names(params.get("refdes") or params.get("cs_refdes") or params.get("sense_refdes"))
-    targets = [c for c in component_list(components) if _is_cs(c, wanted)]
+    params, alarms = mapping(params), []; wanted = names(params.get("refdes") or params.get("cs_refdes") or params.get("sense_refdes")); comps = component_list(components)
+    targets = [c for c in comps if _is_cs(c, wanted)]
     if not targets:
+        # 适用性门控:无恒流证据(指定位号/目标电流参数/恒流驱动描述)不报,普通板无检测电阻属正常。
+        keys = ("target_current_a", "i_target_a", "iled_a", "sense_voltage_v", "vref_v", "vcs_v", "expected_resistance_ohm"); text = " ".join(as_text(_get(c, [k]) or "") for c in comps for k in ("role", "type", "name", "model", "description", "功能", "描述"))
+        if not (wanted or any(params.get(k) is not None for k in keys)
+                or re.search(r"恒流|constant.?current|led.?driver|驱动.*led", text, re.I)): return []
         return [{"level": "error", "code": "CS_RESISTOR_NOT_FOUND", "refdes": None, "net": None,
                  "message": "未找到恒流检测电阻(params.refdes或RCS*/sense描述)"}]
     i_t = _num(params.get("target_current_a") or params.get("i_target_a") or params.get("iled_a")); v_s = _num(params.get("sense_voltage_v") or params.get("vref_v") or params.get("vcs_v"))

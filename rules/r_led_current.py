@@ -1,8 +1,7 @@
 """LED串电流/限流电阻功耗降额:check(components,nets,params)->告警list,无问题[]。components=loader格式(refdes/model/attrs);nets={name:[refdes]}或[{name,pins}]。
 params:supply_voltage_v/led_vf_v/led_if_max_a/resistor_power_w/derating_factor;attrs可覆盖Vf/If_max/阻值/功率,单位串可解析(20mA/4.7kΩ)。I=(Vcc-n·Vf)/R,P=I²R。
 降额默认50%只是本项目工程阈值,不是通用标准;NASA EEE-INST-002对贴片膜电阻给功率系数0.6(电压0.8),且仅在温度≤T1时成立,高于T1须按曲线线性降额,本规则未建温度轴。"""
-import re
-from rules._inputs import as_text, component_list, mapping, net_list, net_pins, number, part_text
+import re; from rules._inputs import as_text, component_list, mapping, net_list, net_pins, number, part_text
 POWER = {"GND", "VCC", "VDD", "VSS", "AGND", "DGND", "PGND", "EARTH"}
 def _num(v, kind=""):
     if isinstance(v, (int, float)): return number(v)
@@ -14,7 +13,10 @@ def _get(src, keys, kind=""):
     low = {as_text(k).lower(): v for k, v in mapping(src).items()}
     return next((x for k in keys if (x := _num(low.get(k), kind)) is not None), None)
 def _is_led(c):
-    return "led" in part_text(c, "refdes", "model", attr_keys=True).lower() or _get(c.get("attrs"), ("vf", "vf_v", "forward_voltage")) is not None
+    # 连接器/IC/阻容位号不算LED串(OLED连接器J2曾误报);LED/D位号或型号明示LED才算。
+    ref = str(c.get("refdes") or "").upper()
+    if re.match(r"(J|CN|U|R|C|L|Q)\d", ref): return False
+    return bool(re.match(r"(LED|D)\d", ref)) or "led" in part_text(c, "model", attr_keys=True).lower() or _get(c.get("attrs"), ("vf", "vf_v", "forward_voltage")) is not None
 def _groups(comps, nets):
     # 非电源网连成串联组，电源或地不连通，避免并联支路并组。
     parent = {c["refdes"]: c["refdes"] for c in comps if c.get("refdes")}
@@ -33,15 +35,15 @@ def _groups(comps, nets):
         if c.get("refdes"): out.setdefault(find(c["refdes"]), []).append(c)
     return list(out.values()), net_of
 def check(components, nets, params=None):
-    params, alerts = mapping(params), []
-    groups, net_of = _groups(component_list(components), nets)
+    params, alerts = mapping(params), []; groups, net_of = _groups(component_list(components), nets)
     def add(level, code, ref, msg):
         alerts.append({"level": level, "code": code, "refdes": ref, "net": net_of.get(ref) or "", "message": msg})
     for g in groups:
         leds = [c for c in g if _is_led(c)]
         if not leds: continue
-        res = [c for c in g if str(c.get("refdes", "")).upper().startswith("R")]
-        vcc = _get(params, ("supply_voltage_v", "vcc_v", "vsupply_v", "voltage_v"))
+        # 适用性门控:无供电/Vf/If任一签核参数时不报缺参(指示灯等非签核对象),给了参数才签核。
+        if not any(params.get(k) is not None for k in ("supply_voltage_v", "vcc_v", "vsupply_v", "voltage_v", "led_vf_v", "vf_v", "vf", "led_if_max_a", "if_max_a", "if_max")): continue
+        res = [c for c in g if str(c.get("refdes", "")).upper().startswith("R")]; vcc = _get(params, ("supply_voltage_v", "vcc_v", "vsupply_v", "voltage_v"))
         vf = [_get(c.get("attrs"), ("vf", "vf_v", "forward_voltage")) or _get(params, ("led_vf_v", "vf_v", "vf")) for c in leds]
         ifs = [_get(c.get("attrs"), ("if_max", "if_max_a", "max_current")) or _get(params, ("led_if_max_a", "if_max_a", "if_max")) for c in leds]
         ohms = [(c, _get(c.get("attrs"), ("resistance", "resistance_ohm", "value", "值"), "r") or _num(c.get("model"), "r")) for c in res]
