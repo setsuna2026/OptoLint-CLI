@@ -55,6 +55,6 @@ def test_lint_bad_path_structured_error():
     assert out["ok"] is False and out["error"]["code"] == "INVALID_INPUT"
 def test_lint_dir_feeds_nets_to_rules(tmp_path):  # WO-J23: 目录模式nets喂runner
     rules = tmp_path / "rules"; rules.mkdir()
-    (rules / "r_nets.py").write_text("def check(components, nets, params):\n    ok = nets.get('TIA_IN', {}).get('trace_length_mm', 0) > 0 and len(nets['TIA_IN']['pins']) == 3\n    return [{'level': 'warning', 'code': 'NETS_OK', 'net': 'TIA_IN', 'message': 'nets已喂入'}] if ok else []\n")
+    (rules / "r_nets.py").write_text("def check(components, nets, params):\n    net = next((n for n in nets if n.get('name') == 'TIA_IN'), {})\n    ok = net.get('trace_length_mm', 0) > 0 and len(net.get('pins') or []) == 3\n    return [{'level': 'warning', 'code': 'NETS_OK', 'net': 'TIA_IN', 'message': 'nets已喂入'}] if ok else []\n")
     p = run("lint", str(CLI.parents[1] / "samples" / "synth_tia"), "--rules-dir", str(rules))
     assert p.returncode == 1, p.stderr; assert json.loads(p.stdout)["warnings"][0]["code"] == "NETS_OK"
