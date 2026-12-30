@@ -29,8 +29,12 @@ def _is_led(c):
     # WO-B66:APD(雪崩光电二极管)位号同理排除;PD/APD的_/-分隔与裸位号变体
     # (PD_1/PD-1/PD、APD_1/APD-1/APD)同为明示,一并排除。PD/APD后跟字母
     # (PDX1)非该器件类位号,不排除;型号含APD子串的真LED不误伤(不扩文本)。
+    # WO-B68:LED_1/LED-1/裸LED同为设计者明示LED类,与PD/APD变体排除对称,
+    # 单独入组(修前须LED文本证据才入,漏认走skipped覆盖损失)。LED后跟字母
+    # (LEDX1/LED_A)非该器件类位号,不入组;驱动IC风险与既有LED\d单独入组
+    # 及型号含led文本入组同类,分隔变体不新增误伤类,U位号驱动仍排除。
     ref, text = str(c.get("refdes") or "").upper(), part_text(c, "kind", "type", "model", "role", attr_keys=True) + " " + _nested_names(c)
-    return not re.match(r"((J|CN|U|R|C|L|Q)\d|(APD|PD)([_-]?\d|[_-]?$))", ref) and not _PD.search(text) and (bool(re.match(r"LED\d", ref)) or "led" in text.lower() or "发光二极管" in text or _get(c.get("attrs"), ("vf", "vf_v", "forward_voltage")) is not None)
+    return not re.match(r"((J|CN|U|R|C|L|Q)\d|(APD|PD)([_-]?\d|[_-]?$))", ref) and not _PD.search(text) and (bool(re.match(r"LED([_-]?\d|[_-]?$)", ref)) or "led" in text.lower() or "发光二极管" in text or _get(c.get("attrs"), ("vf", "vf_v", "forward_voltage")) is not None)
 def _ohms(c):
     # 阻值:attrs Value/Resistance优先,型号次之;嘉立创导出常只在Description文本
     # "Resistance:330Ω"(WO-B56),最后从描述类属性抽,抽不到仍None报缺参不猜。
