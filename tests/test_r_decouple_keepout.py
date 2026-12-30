@@ -23,6 +23,7 @@ def test_decouple_bad_far_cap():
     a = alerts[0]
     assert (a["code"], a["refdes"], a["net"]) == ("DECOUPLE_FAR", "C1", "VCC_3V3")
     assert a["level"] == "error" and "30.00mm" in a["message"]
+    assert "距最近IC器件中心 U1(VCC_3V3)" in a["message"] and "工程阈值" in a["message"] and "电源引脚" not in a["message"]
 
 
 def test_decouple_explicit_power_pin_and_threshold():
@@ -32,6 +33,7 @@ def test_decouple_explicit_power_pin_and_threshold():
     alerts = decouple_check(comps, {}, params)
     assert [a["code"] for a in alerts] == ["DECOUPLE_FAR"]
     assert alerts[0]["level"] == "warning"  # 6mm ≤ 2×3mm
+    assert "距最近电源引脚 U2(AVDD)" in alerts[0]["message"]  # 显式power_pins才称引脚距
 
 
 def test_decouple_feedback_and_coupling_caps_skipped():

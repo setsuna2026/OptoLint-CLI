@@ -29,7 +29,7 @@
     {
       "code": "DECOUPLE_FAR",
       "level": "error",
-      "message": "退耦电容 C1 距最近电源引脚 U1(VCC_3V3) 21.21mm > 5.00mm，请移近电源引脚",
+      "message": "退耦电容 C1 距最近IC器件中心 U1(VCC_3V3) 21.21mm > 5.00mm（工程阈值，max_dist_mm可配），请移近U1",
       "net": "VCC_3V3",
       "refdes": "C1"
     },

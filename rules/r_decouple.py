@@ -1,6 +1,6 @@
-"""退耦电容距电源引脚过远检出（坐标mm）。check(components,nets,params)->list[{level,code,refdes,net,message}]。
+"""退耦电容距最近IC器件中心过远检出（坐标mm；显式power_pins/网表引脚坐标时为电源引脚距）。check(components,nets,params)->list[{level,code,refdes,net,message}]。
 电容=位号C开头（decouple_caps可指定）；nets={网名:[引脚]}或[{name,pins}]，引脚{refdes,x?,y?}/(refdes,pin)/"U1.3"；
-电源网匹配VCC/VDD/3V3/5V等（power_nets覆盖）；power_pins=[{refdes,x,y,net?}]直给优先；max_dist_mm默认5.0。
+电源网匹配VCC/VDD/3V3/5V等（power_nets覆盖）；power_pins=[{refdes,x,y,net?}]直给优先；max_dist_mm默认5.0，为工程阈值（无标准出处）可配。
 只判接电源网的电容：已知所连网络且无一电源网者（反馈/耦合电容）跳过不报；decouple_caps明示者照判。"""
 import math, re; from rules._inputs import component_list, items, mapping, names, net_list, net_pins, number
 _POWER = re.compile(r"(VCC|VDD|AVDD|DVDD|VBAT|VIN|3V3|5V|1V8|\+)", re.I)
@@ -14,7 +14,7 @@ def _power_pins(raw):
         x, y = number(p.get("x")), number(p.get("y"))
         if not all(p.get(k) is None or isinstance(p[k], str) for k in ("net", "refdes")): continue
         if x is not None and y is not None:
-            yield p.get("net"), p.get("refdes"), x, y
+            yield p.get("net"), p.get("refdes"), x, y, "电源引脚"
 
 
 def check(components, nets, params=None):
@@ -38,9 +38,9 @@ def check(components, nets, params=None):
         for net, ref, x, y in pins:
             is_p = is_power(net); comp = by_ref.get(ref) or {}
             px = number(x, number(comp.get("x"))); py = number(y, number(comp.get("y")))
-            # 电源引脚只认IC(U位号),电阻/连接器/电感同网不算电源脚;显式power_pins不受此限。
+            # 锚点只认IC(U位号):无网表引脚坐标时用器件中心(非焊盘距);电阻/连接器/电感同网不算;显式power_pins不受此限。
             if is_p and re.match(r"U\d", str(ref or "")) and px is not None and py is not None:
-                power.append((net, ref, px, py))
+                power.append((net, ref, px, py, "电源引脚" if x is not None and y is not None else "IC器件中心"))
     caps = [c for c in comps if c.get("refdes") in selected] if selected \
         else [c for c in comps if re.match(r"C\d", str(c.get("refdes") or ""))]
     alerts = []
@@ -55,12 +55,12 @@ def check(components, nets, params=None):
         if not cand:
             alerts.append({"level": "info", "code": "DECOUPLE_NO_POWER_PIN",
                            "refdes": ref, "net": None, "message":
-                           f"{ref} 无同网电源引脚坐标，无法核退耦距离"})
+                           f"{ref} 无同网IC器件中心/电源引脚坐标，无法核退耦距离"})
             continue
-        net, pref, px, py = min(cand, key=lambda p: math.hypot(cx - p[2], cy - p[3])); dist = math.hypot(cx - px, cy - py)
+        net, pref, px, py, kind = min(cand, key=lambda p: math.hypot(cx - p[2], cy - p[3])); dist = math.hypot(cx - px, cy - py)
         if dist > max_d:
             alerts.append({"level": "warning" if dist <= 2 * max_d else "error",
                            "code": "DECOUPLE_FAR", "refdes": ref, "net": net,
-                           "message": f"退耦电容 {ref} 距最近电源引脚 {pref}({net}) "
-                                      f"{dist:.2f}mm > {max_d:.2f}mm，请移近电源引脚"})
+                           "message": f"退耦电容 {ref} 距最近{kind} {pref}({net}) "
+                                      f"{dist:.2f}mm > {max_d:.2f}mm（工程阈值，max_dist_mm可配），请移近{pref}"})
     return alerts
