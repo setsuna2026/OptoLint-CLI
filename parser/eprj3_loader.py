@@ -4,9 +4,11 @@ from pathlib import Path
 try:
     from .project_records import SOURCE_SUFFIXES, iter_records, parse_record_line, skip_record
     from .component_fields import decode_attrs as _decode_attrs, merge as _merge, part_model, text
+    from .symbol_pins import attach_pin_names, collect_symbol_pin, pin_name_aliases, symbol_pin_names  # noqa: F401  pin_name_aliases 转供 lint
 except ImportError:
     from project_records import SOURCE_SUFFIXES, iter_records, parse_record_line, skip_record
     from component_fields import decode_attrs as _decode_attrs, merge as _merge, part_model, text
+    from symbol_pins import attach_pin_names, collect_symbol_pin, pin_name_aliases, symbol_pin_names  # noqa: F401
 REFDES_KEYS = ("Designator", "位号", "Reference", "RefDes")
 MODEL_KEYS = ("Manufacturer Part", "型号", "MPN", "DeviceName", "Value", "值")
 
@@ -14,7 +16,7 @@ MODEL_KEYS = ("Manufacturer Part", "型号", "MPN", "DeviceName", "Value", "值"
 def load_components(project_dir):
     root = Path(project_dir)
     if not root.is_dir(): raise FileNotFoundError(f"工程目录不存在: {root}")
-    comps, pending, parts, doc_types = {}, [], {}, {}
+    comps, pending, parts, doc_types, pin_store = {}, [], {}, {}, {}
     stats = dict(files=0, records=0, bad_lines=0, bad_attrs=0, orphan_attrs=0, bad_part_id=0, dropped_pad_net=0, skipped_records={})
     for head, payload, source, document in iter_records(root, stats):
         kind = head["type"]
@@ -22,6 +24,8 @@ def load_components(project_dir):
             symbol, title = document.get("uuid", ""), payload.get("title")
             if isinstance(symbol, str) and isinstance(title, str) and title:
                 parts[symbol, head["id"]] = title
+        elif kind == "ATTR" and document.get("docType") == "SYMBOL":
+            collect_symbol_pin(pin_store, document, payload); skip_record(stats, kind)
         elif document.get("docType") in ("SYMBOL", "FOOTPRINT", "DEVICE"):
             skip_record(stats, kind)
         elif kind == "COMPONENT":
@@ -38,6 +42,7 @@ def load_components(project_dir):
     for comp in out:
         comp["refdes"] = text(comp["attrs"], REFDES_KEYS)
         comp["model"] = text(comp["attrs"], MODEL_KEYS) or part_model(comp, parts)
+    attach_pin_names(out, symbol_pin_names(pin_store))  # PCB 过滤前挂，靠位号/Device 对应
     # 有 PCB 放置时只计 PCB（SCH/SIM 同器件与图框/电源地符号不虚增 BOM）；
     # 无 PCB 的纯原理图工程保留原行为。PCB 内按 refdes 去重、过滤无位号。
     pcb = [c for c in out if "PCB" in doc_types.get(c["id"], ())]

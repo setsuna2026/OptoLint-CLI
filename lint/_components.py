@@ -1,6 +1,6 @@
 """统一元件字段，在元件和网络之间补全已知的连接。"""
 from lint._geometry import xy
-from parser.eprj3_loader import MODEL_KEYS, REFDES_KEYS
+from parser.eprj3_loader import MODEL_KEYS, REFDES_KEYS, pin_name_aliases
 
 
 def _pins(raw):
@@ -69,3 +69,5 @@ def connect(components, nets, pin_nets):
         for p in net["pins"]:
             if p["refdes"] in by_ref and p["pin"]:
                 by_ref[p["refdes"]]["pins"].setdefault(p["pin"], net["name"])
+    for c in components:  # SYMBOL 引脚名别名进 pins，焊盘号键保留（WO-B45）
+        c["pins"].update(pin_name_aliases(c["pins"], c.get("pin_names")))
