@@ -36,7 +36,8 @@ def patches(board, tmp_path):
 @pytest.mark.parametrize("name", sorted(BOARDS))
 def test_patch_refdes_and_position_coords_map_to_epcb2(name, tmp_path):
     board = board_dir(name); raw = raw_epcb2(board); entries = patches(board, tmp_path)
-    assert entries and raw, "真板应有 patch 条目与原始器件"
+    assert raw, "真板应有原始器件"
+    if name == "opto_tia_demo": assert entries, "光电板应有 patch 条目"  # normal板WO-B12b后告警清零,patch可为空
     positioned = 0
     for e in entries:
         assert e["refdes"] in raw, f"patch refdes {e['refdes']} 不在 .epcb2 原始器件中"
@@ -44,7 +45,7 @@ def test_patch_refdes_and_position_coords_map_to_epcb2(name, tmp_path):
             positioned += 1; _, x_mm, y_mm = raw[e["refdes"]]
             assert e["current"]["x_mm"] == pytest.approx(x_mm, abs=0.01)
             assert e["current"]["y_mm"] == pytest.approx(y_mm, abs=0.01)
-    assert positioned >= 1, "至少一条位置类 patch 应带可核坐标"
+    assert positioned >= 1 or not entries, "有 patch 时至少一条位置类应带可核坐标"
 
 @pytest.mark.parametrize("name", sorted(BOARDS))
 def test_patch_entries_carry_epcb2_object_id(name, tmp_path):

@@ -3,7 +3,8 @@
 import re
 from rules._inputs import component_list, mapping, names, net_list, net_refs, part_text, pin_map
 
-_HI = re.compile(r"TIA[_-]?IN|IN[-_]|SUMMING|HIGH[_-]?Z|高阻|PD[_-]?IN|PHOTO", re.I)
+_HI = re.compile(r"TIA[_-]?IN|(?<![A-Z0-9])IN[-_]|SUMMING|HIGH[_-]?Z|高阻|PD[_-]?IN|PHOTO", re.I)
+_PWR = re.compile(r"^(GND|AGND|DGND|PGND|VCC|VDD|AVDD|DVDD|VBAT|VBUS|VUSB|VSYS|VIN|VOUT|3V3|5V|1V8|\d+V\d*|V\d+V\d*)([_+\-/].*)?$", re.I)
 _PD = re.compile(r"photodiode|photo[_-]?diode|光电二极管|\bPD\b", re.I)
 _REF = re.compile(r"VREF|V[_-]?REF|REF[_-]?V|REFERENCE|基准|参考电压", re.I)
 
@@ -37,6 +38,7 @@ def check_with_state(components, nets, params=None):
         is_hi = name in hi_names or bool(_HI.search(name)) or (
             bool(refs & pd_refs) and any(r and r[0] in "Uu" for r in refs))
         if not is_hi or "GUARD" in name.upper() or (
+                _PWR.match(name) and name not in hi_names) or (
                 _REF.search(name) and name not in hi_names):
             continue
         judged += 1
