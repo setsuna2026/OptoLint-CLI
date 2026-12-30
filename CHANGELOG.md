@@ -3,6 +3,17 @@
 本项目参加 #嘉立创EDA AI生态热身赛（工具生态赛道）。
 当前版本 v0.1：确定性核心与合成基准已跑通；真实嘉立创 EDA 桌面端
 `.eprj3` 样本字段对齐仍在进行，尚未宣称真实工程兼容。
+现状（2026-12-31）：25 commit，432 passed, 1 xfailed。
+
+## 未发布（2026-12-31）
+
+现状统一口径：25 commit，`pytest tests/ -q` 432 passed, 1 xfailed（2026-12-31 实测）。
+
+### 新增
+
+- WO-C01：HTML 导出接通，实测命令 `python3 cli/optolint.py lint samples/bad --html /tmp/optolint-bad.html`（EXIT=2 为有告警预期，报告 7947B、11 条告警全对应，二次导出字节一致）；`inspect-schema` 探针接通，坏行不崩。
+- WO-C02：多模型脚手架升级，429/超时指数退避+jitter、冻结 3 题集 SHA256 校验、PASS/FAIL/429_SKIP/NOT_TESTED 四状态严格区分，申报数=实测 PASS；智谱无 key 记 NOT_TESTED，未编造。
+- WO-L02：真实样本校验脚本 `scripts/validate_eprj3_sample.py`，核 `.eprj3` format:folder、esch2/epcb2 体积与 records、components/tracks，输出 REAL_SAMPLES_MANIFEST.json；空壳判 FAIL、完整结构判 PASS。
 
 ## v0.1（2026-12-30）
 

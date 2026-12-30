@@ -25,7 +25,7 @@ echo '{"tia":{"cin_f":1e-11,"gbw_hz":1e8,"target_gain_ohm":10000}}' | python3 cl
 
 ## 怎么运行签核检查？
 
-`lint` 子命令只读解析 `.eprj3` 工程目录，或含 `components`/`nets`/`params` 的 `project.json`，跑 8 条光电签核规则（LED 电流、TIA 极性与高阻走线、恒流检测电阻、光耦爬电间距、保护环、PD-运放间距、退耦距离、光窗 Keepout），输出对齐 `schemas/report.json` 的报告 JSON：
+`lint` 子命令只读解析 `.eprj3` 工程目录，或含 `components`/`nets`/`params` 的 `project.json`，跑 8 条光电签核规则（LED 电流、TIA 极性与高阻走线、恒流检测电阻、光耦板级中心距估算（非爬电/非 CTR）、保护环、PD-运放间距、退耦距离、光窗 Keepout），输出对齐 `schemas/report.json` 的报告 JSON：
 
 ```bash
 python3 cli/optolint.py lint samples/bad --svg /tmp/bad.svg --patch /tmp/bad.patch.json
@@ -33,7 +33,7 @@ python3 cli/optolint.py lint samples/bad --svg /tmp/bad.svg --patch /tmp/bad.pat
 
 - 输入先经 `lint/normalize.py` 规范化为 canonical 格式，坐标统一毫米，字段与单位见 [INTERFACE.md](INTERFACE.md)。
 - `--params params.json` 显式指定参数，优先于工程目录内的 `params.json`（目录模式自动读同目录参数）；参数经校验，坏参数直接报错，不静默放行。
-- `--svg` 另写 SVG 故障高亮图，`--patch` 另写只读修正建议（路径须以 `.patch.json` 结尾）。两者都不修改工程文件，本工具不回写 `.eprj3`。
+- `--svg` 另写 SVG 故障高亮图，`--html` 另写单文件离线 HTML 签核报告（如 `python3 cli/optolint.py lint samples/bad --html /tmp/optolint-bad.html`，EXIT=2 属预期），`--patch` 另写只读修正建议（路径须以 `.patch.json` 结尾）。都不修改工程文件，本工具不回写 `.eprj3`。
 
 ## 退出码是什么意思？
 
@@ -58,16 +58,16 @@ python3 cli/optolint.py lint samples/bad --svg /tmp/bad.svg --patch /tmp/bad.pat
 
 ## 支持多少家大模型？
 
-当前实测 **0 家**。主路径零大模型依赖：计算与签核全部由确定性代码完成，模型只是加分层的外部调用方，经 Skill/CLI 的 JSON 契约调用（见 `skill/SKILL.md` 与 `skill/manifest.json`）。多模型兼容矩阵脚本 `scripts/model_matrix.py` 已就绪，但至今只跑过 dry-run（无 key 的空矩阵），dry-run 不计入兼容家数。在真实调用某家模型跑通同一组提示并核对参数零漂移、结论零幻觉之前，不申报、不宣传任何厂商家数；后续申报口径为实测通过家数减 2 的保守值，且不少于实际证据。
+当前实测计入 **1 家**（2026-12-31 口径）：腾讯混元 hy4 同一冻结 3 题集 3/3 通过，计入 1 家；智谱 glm-4.7-flash 鉴权通但遇 429 未测完，不计入；通义、豆包、文心、Gemini 等其余厂商未实测，不申报。主路径零大模型依赖：计算与签核全部由确定性代码完成，模型只是加分层的外部调用方，经 Skill/CLI 的 JSON 契约调用（见 `skill/SKILL.md` 与 `skill/manifest.json`）。矩阵脚本 `scripts/model_matrix.py` 严格区分 PASS/FAIL/429_SKIP/NOT_TESTED，申报数只等于实测 PASS 家数，dry-run 不计入。
 
 ## 结果能替代 SPICE 仿真或实测吗？
 
-不能。物理核是解析模型（假设写在各模块 docstring），爬电间距表是工程估算值而非 IEC 60664 认证值，降额阈值是项目工程阈值而非通用标准。本工具定位是打板前的确定性初筛与计算，关键结论仍需 SPICE 仿真、器件手册核对与实测确认。
+不能。物理核是解析模型（假设写在各模块 docstring），光耦间距为板级中心距估算、间距表是工程估算值，均非 IEC 60664 认证值，降额阈值是项目工程阈值而非通用标准。本工具定位是打板前的确定性初筛与计算，关键结论仍需 SPICE 仿真、器件手册核对与实测确认。
 
 ## 怎么验证自己装对了？
 
 ```bash
-python3 -m pytest tests/ -q        # 预期 200 passed
+python3 -m pytest tests/ -q        # 预期 432 passed, 1 xfailed（2026-12-31 实测）
 python3 scripts/check_loc.py       # 单文件 ≤60 逻辑行门禁，预期 EXIT=0
 python3 cli/optolint.py lint samples/good   # 预期 pass，EXIT=0
 python3 cli/optolint.py lint samples/bad    # 预期 fail，EXIT=2

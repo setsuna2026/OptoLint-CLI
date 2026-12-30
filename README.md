@@ -3,17 +3,17 @@
 <!-- 工作流见 .github/workflows/ci.yml（push 时 Python 3.11/3.12 矩阵跑 pytest + check_loc）。 -->
 [![CI](https://github.com/setsuna2026/OptoLint-CLI/actions/workflows/ci.yml/badge.svg)](https://github.com/setsuna2026/OptoLint-CLI/actions/workflows/ci.yml)
 
-> 版本：v0.2（开发中，核心层已落地）
+> 版本：v0.2（开发中）
 >
 > 参赛话题：#嘉立创EDA AI生态热身赛
 >
-> **v0.1 诚实口径**：确定性核心（物理四核、8 条签核规则、.eprj3 直读）与合成基准已全绿（测试与门禁见验收表）；真实工程验证尚未完成，正在对齐嘉立创 EDA 桌面端 v4.1.70+ 导出的真实 .eprj3 样本（字段名、网络/走线记录格式、坐标单位），对齐前不声称已兼容真实工程。
+> **诚实口径（2026-12-31）**：确定性核心（物理四核、8 条签核规则、CLI `lint` 签核）目前只在合成样本 + 公开格式参考字段对齐下验证，全仓 432 passed, 1 xfailed、25 commit（2026-12-31 实测）；真实工程验证尚未完成，真实 .eprj3 样本未到手，对齐前不声称已兼容真实工程、不外推合成结果。
 
-OptoLint-CLI 面向光电前端电路（光电二极管 + 跨阻放大器 TIA、LED/激光恒流驱动、光耦隔离等），做两件事：**确定性物理计算**（链路预算、TIA 参数与噪声、LED 功耗）和 **.eprj3 工程直读签核**（8 条光电专属规则）。主路径零大模型依赖、零第三方依赖，结果可离线一键复跑；大模型只在加分层作为外部调用方验证（规划中）。未实现的功能均明确标注「规划中」。
+OptoLint-CLI 面向光电前端电路（光电二极管 + 跨阻放大器 TIA、LED/激光恒流驱动、光耦隔离等），做两件事：**确定性物理计算**（链路预算、TIA 参数与噪声、LED 功耗）和 **.eprj3 工程直读签核**（8 条光电专属规则）。主路径零大模型依赖、零第三方依赖，结果可离线一键复跑；大模型只在加分层作为外部调用方验证：截至 2026-12-31 实测计入 1 家（腾讯混元 hy4，冻结 3 题 3/3），智谱 glm-4.7-flash 鉴权通但 429 未测、不计入，其余厂商未实测、不申报。未实现的功能均明确标注「规划中」。
 
 ## 定位与差异化
 
-- **任意 .eprj3 离线签核**：不绑定某一块演示板，面向任意嘉立创 EDA 工程目录直读光电前端（真实样本字段对齐进度见上方诚实口径），打板前离线一键跑 8 条光电专属规则并给出位号/网络/坐标级报告。
+- **.eprj3 离线签核（真实工程对齐中）**：目标是直读嘉立创 EDA 工程目录跑 8 条光电专属规则并给出位号/网络/坐标级报告；当前仅合成样本 + 参考字段对齐验证通过，真实工程样本未到手，不宣称对真实工程已兼容（见上方诚实口径）。
 - **零模型主路径**：签核与物理计算全部由确定性代码完成，不调用大模型、不联网也能复跑出同一结论；模型只作为外部调用方经 Skill/CLI 接口接入，不参与判定。
 - **三案例分开验证**：PPG 脉搏血氧 TIA 前端、高功率多串 LED 恒流、光耦高压隔离采样三个场景各自独立成样本、独立埋故障、独立验收，不混成一块板演示。
 - **与单板 Agent 重构的区别**：本工具定位是可复用的签核与计算层——输入是已有工程、输出是可核查的签核结论；不做从需求生成/重构单块板的端到端 Agent，两者可组合（生成方产出工程，本工具负责签核把关）。
@@ -33,32 +33,34 @@ OptoLint-CLI 面向光电前端电路（光电二极管 + 跨阻放大器 TIA、
 | `core/led_power.py` | LED 串限流电阻、实际电流、功耗与降额判定（绿/黄/红） |
 | `parser/eprj3_loader.py` | .eprj3 工程目录纯文本直读：元件位号/型号/坐标/属性，坏行跳过计数 |
 | `parser/net_geom.py` | 网表与几何提取：引脚-网络、走线长度、元件间距、铜皮轮廓（占位） |
-| `rules/`（8 条） | LED 串电流、TIA 极性与高阻走线、恒流检测电阻、光耦爬电间距、保护环、PD-运放间距、退耦距离、光窗 Keepout |
+| `rules/`（8 条） | LED 串电流、TIA 极性与高阻走线、恒流检测电阻、光耦板级中心距估算（非爬电/非 CTR）、保护环、PD-运放间距、退耦距离、光窗 Keepout |
 | `lint/runner.py` | 动态加载全部规则汇总签核报告（对齐 `schemas/report.json`），单规则崩溃隔离 |
-| `cli/optolint.py` | 统一 CLI：`calc` 子命令读 JSON 调物理核输出设计参数；`lint` 子命令待接 runner（规划中，现诚实报未实现） |
+| `cli/optolint.py` | 统一 CLI：`calc` 子命令读 JSON 调物理核输出设计参数；`lint` 子命令已接通 runner：读工程目录/project.json 跑 8 条规则，支持 `--svg`/`--html`/`--patch`/`--params`；`inspect-schema` 子命令探查工程记录字段 |
 | `llm/json_guard.py`、`schemas/` | 大模型脏输出 JSON 提取修复；需求/报告双 JSON Schema |
 | `scripts/check_loc.py` | CI 门禁：全仓 .py 逻辑行数 ≤60 |
 
-规划中：真实 .eprj3 样本核对字段名、good/bad/mutant 三套基准工程、SVG 故障坐标高亮图、easyeda-cli-skill 接口封装、多模型工具调用兼容矩阵、演示视频。
+已接通：`lint` 签核（good EXIT=0、bad EXIT=2，2026-12-31 实测）、SVG 故障高亮（`--svg`）、HTML 单文件报告（`--html`）、只读 `.patch.json` 建议（`--patch`）、good/bad/mutant 三套合成基准。
+
+规划中：真实 .eprj3 样本核对字段名与真实工程回归、多模型兼容矩阵扩家（现计入 1 家）、演示视频。
 
 ## 演示素材（合成样本）
 
 对合成故障样本 `samples/bad`（11 元件，签核结果 fail、score 0、error 7 / warning 4）生成的演示素材：
 
 - [SVG 故障高亮图](docs/demo/bad.svg)：故障坐标标红/标橙，复现命令 `python3 cli/optolint.py lint samples/bad --svg docs/demo/bad.svg`（lint 判定 fail 时 EXIT=2 属预期）。
-- [HTML 签核报告](docs/demo/bad.html)：单文件离线报告，内嵌 SVG 与全部 11 条告警明细，浏览器直接打开即可。
+- [HTML 签核报告](docs/demo/bad.html)：单文件离线报告，内嵌 SVG 与全部 11 条告警明细；复现命令 `python3 cli/optolint.py lint samples/bad --html /tmp/optolint-bad.html`（2026-12-31 实测 EXIT=2 属预期、生成 7947B、11 条告警逐条对应）。
 
 ## 三层立项目标验收表（实测）
 
 | 层级 | 目标 | 路径 | 复现命令 | 实测结果 |
 |---|---|---|---|---|
-| 核心 60% | 物理核 + 8 规则 + .eprj3 直读，离线可复跑 | `core/`、`rules/`、`parser/`、`lint/` | `python3 -m pytest tests/ -q` | **270 passed**（2026-12-31 实测） |
-| 核心 60% | 接口统一：canonical 格式与输入规范化 | `docs/INTERFACE.md`、`lint/normalize.py` | `python3 -m pytest tests/test_normalize.py tests/test_normalize_integration.py -q` | 规范化测试纳入全仓 270 passed，坐标统一毫米 |
-| 核心 60% | 单文件 ≤60 逻辑行门禁 | `scripts/check_loc.py` | `python3 scripts/check_loc.py` | 全仓 OK，EXIT=0 |
-| 核心 60% | CLI 计算：Cin=10pF、GBW=100MHz、增益 10kΩ 的 TIA | `cli/optolint.py` | 见下方 calc 示例 | Rf=10000Ω、Cf=1.777pF、f-3dB=11.62MHz、相位裕度 65.5°，EXIT=0 |
-| 核心 60% | .eprj3 合成样本解析（真实样本核对规划中） | `parser/eprj3_loader.py`、`samples/synth_tia/` | `python3 parser/eprj3_loader.py samples/synth_tia` | 输出 U1/D1/R1 位号型号坐标，坏行计数 1 |
-| 冲刺 30% | Skill 接口、SVG 高亮、3 套真实案例、演示视频 | `skill/`、`report/`（规划中） | — | 未实现，规划中 |
-| 加分 10% | ≥4 家免费模型工具调用兼容矩阵 | （规划中） | — | 未实现，规划中 |
+| 核心层 | 物理核 + 8 规则 + .eprj3 直读，离线可复跑 | `core/`、`rules/`、`parser/`、`lint/` | `python3 -m pytest tests/ -q` | **432 passed, 1 xfailed**（2026-12-31 实测） |
+| 核心层 | 接口统一：canonical 格式与输入规范化 | `docs/INTERFACE.md`、`lint/normalize.py` | `python3 -m pytest tests/test_normalize.py tests/test_normalize_integration.py -q` | 规范化测试纳入全仓 432 passed, 1 xfailed，坐标统一毫米 |
+| 核心层 | 单文件 ≤60 逻辑行门禁 | `scripts/check_loc.py` | `python3 scripts/check_loc.py` | 全仓 OK，EXIT=0 |
+| 核心层 | CLI 计算：Cin=10pF、GBW=100MHz、增益 10kΩ 的 TIA | `cli/optolint.py` | 见下方 calc 示例 | Rf=10000Ω、Cf=1.777pF、f-3dB=11.62MHz、相位裕度 65.5°，EXIT=0 |
+| 核心层 | .eprj3 合成样本解析（真实样本核对规划中） | `parser/eprj3_loader.py`、`samples/synth_tia/` | `python3 parser/eprj3_loader.py samples/synth_tia` | 输出 U1/D1/R1 位号型号坐标，坏行计数 1 |
+| 冲刺层 | Skill/CLI-JSON 接口、SVG 高亮、HTML 报告 | `skill/`、`report/` | `python3 cli/optolint.py lint samples/bad --html /tmp/optolint-bad.html` | 已接通，EXIT=2（预期）、HTML 7947B（2026-12-31 实测）；3 套真实案例与演示视频未完成，规划中 |
+| 加分层 | 多模型工具调用兼容矩阵（目标 ≥4 家） | `scripts/model_matrix.py` | 冻结 3 题集逐家实测 | 计入 1 家（混元 hy4 3/3）；智谱 429 未测不计入；其余未实测（2026-12-31） |
 
 ## 安装与运行
 
@@ -70,6 +72,10 @@ cd OptoLint-CLI
 
 # 仅测试需要（核心运行可跳过）
 pip install -r requirements.txt
+
+# 签核（合成样本）：good 预期 EXIT=0，bad 预期 EXIT=2
+python3 cli/optolint.py lint samples/good
+python3 cli/optolint.py lint samples/bad --html /tmp/optolint-bad.html --svg /tmp/bad.svg --patch /tmp/bad.patch.json
 
 # 物理计算：stdin 喂 JSON（link/tia/noise 至少一段）
 echo '{"tia":{"cin_f":1e-11,"gbw_hz":1e8,"target_gain_ohm":10000}}' | python3 cli/optolint.py calc
@@ -84,15 +90,16 @@ python3 scripts/check_loc.py
 
 ## 测试说明
 
-- `tests/` 共 34 个测试文件、270 个用例，覆盖物理核解析解对比（误差 ≤1%）、8 条规则好/坏对照（好板零误报、坏板全检出）、解析器、CLI、Schema 与 runner 容错；
-- 运行：`python3 -m pytest tests/ -q`，预期 `270 passed`；
+- `tests/` 共 44 个测试文件、433 个用例（432 passed, 1 xfailed）（2026-12-31 实测），覆盖物理核解析解对比、8 条规则好/坏对照（合成口径：好板零误报、坏板全检出，不外推真实板）、解析器、CLI（含 `--html`/`inspect-schema`）、Schema 与 runner 容错；
+- 运行：`python3 -m pytest tests/ -q`，预期 `432 passed, 1 xfailed`；
 - `samples/synth_tia/` 是明确标注的合成样本，不得当真实工程提交；真实工程样本核对在规划中。
 
 ## 现有限制
 
 - .eprj3 字段名按公开格式调研推测并容忍别名，尚未用真实嘉立创 EDA 导出工程核对（规划中，最高优先级）；
-- CLI 的 `lint` 子命令尚未接通 runner（规划中），签核目前通过 `lint/runner.py` 以结构化工程数据调用；
-- 铜皮只算轮廓面积占位，未算实际铺铜填充/挖空；爬电间距表为工程估算值，非 IEC 60664 认证值；
+- CLI `lint` 已接通 runner，但真实工程兼容未验证：当前证据仅合成样本 + 参考字段对齐，真实样本对齐前签核结论仅供参考；
+- 光耦高压规则为板级中心距估算，非封装外部爬电、非 CTR/隔离物理核，不作安规认证结论；
+- 铜皮只算轮廓面积占位，未算实际铺铜填充/挖空；间距表为工程估算值，非 IEC 60664 认证值；
 - 物理核为解析模型（假设写在各模块 docstring），不替代 SPICE 仿真与实测。
 
 ## 许可证
