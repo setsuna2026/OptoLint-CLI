@@ -1,0 +1,4 @@
+# 核心代码零第三方依赖，仅用 Python 标准库，可直接运行。
+# 以下两个包仅运行 tests/ 测试时需要：
+pytest
+jsonschema
