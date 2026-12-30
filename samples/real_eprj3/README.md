@@ -17,3 +17,6 @@
 bash scripts/demo_e2e.sh            # 默认读本目录双板
 OPTO_BOARD=<路径> NORMAL_BOARD=<路径> bash scripts/demo_e2e.sh   # 环境变量覆盖板路径
 ```
+
+params 示例：双板各有 `params.example.json`（假设/典型值，非实测），
+说明与实跑结果见 `PARAMS_EXAMPLE.md`；示例不自动加载，须 `--params` 显式指定。

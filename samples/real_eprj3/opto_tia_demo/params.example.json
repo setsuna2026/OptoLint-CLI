@@ -1,0 +1,1 @@
+{"coord_unit":"mil","keepout":{"x_max":700,"x_min":500,"y_max":-300,"y_min":-500},"keepout_exempt":["D1"],"led_if_max_a":0.02,"led_vf_v":2.0,"resistor_power_w":0.1,"supply_voltage_v":3.3}
