@@ -7,7 +7,7 @@
 
 - [ ] 话题：README 含原样话题 `#嘉立创EDA AI生态热身赛`（已确认在 README 第 5 行）；GitHub 仓库 Topics 另加 `easyeda`、`eda`、`optoelectronics`、`lint`。
 - [ ] README：中文、含安装步骤、运行命令、预期结果；未实现功能标注「规划中」，合成样本标注非真实工程。
-- [ ] 验收表：三层目标验收表在 README 内（目标/路径/复现命令/实测指标）。验收表与正文的实测数与最新全仓结果一致（2026-12-31 实测 509 passed、1 skipped、≥47 commit（截至 e2f2f93）），改动后重跑命令核对。
+- [ ] 验收表：三层目标验收表在 README 内（目标/路径/复现命令/实测指标）。验收表与正文的实测数与最新全仓结果一致（2026-12-31 实测 522 passed、1 skipped、≥68 commit（截至 b724bad）），改动后重跑命令核对。
 - [ ] 测试命令可复跑：`pip install -r requirements.txt` 后 `python3 -m pytest tests/ -q` 与 `python3 scripts/check_loc.py` 均 EXIT=0；核心零第三方依赖。
 - [ ] 无密钥：见下方扫描方法与本次结果；推送前再扫一次工作区 + 全历史。
 - [ ] commit 历史连续性：提交历史自 2026-12-30 立项日起连续、主题连贯（骨架→物理核→定名→规则→基准→修复→接口与报告），整段历史原样推送，不 squash、不改写；之后保持每日 1–3 个原子 commit，不留 48 小时空窗。

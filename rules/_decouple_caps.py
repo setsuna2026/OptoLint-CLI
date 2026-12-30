@@ -54,24 +54,13 @@ def power_pins(raw):
             yield p.get("net"), p.get("refdes"), x, y, "电源引脚"
 
 
-def anchor_pins(pins, by_ref, is_power):
-    """同网 U 位号锚点：有焊盘坐标用电源引脚，否则器件中心。"""
-    import re
-    from rules._inputs import number
-    out = []
-    for net, ref, x, y in pins:
-        comp = by_ref.get(ref) or {}
-        px, py = number(x, number(comp.get("x"))), number(y, number(comp.get("y")))
-        if is_power(net) and re.match(r"U\d", str(ref or "")) and px is not None and py is not None:
-            out.append((net, ref, px, py, "电源引脚" if x is not None and y is not None else "IC器件中心"))
-    return out
-
-
-def skip_list(non_u, ambig, rf, module, judged, before, dedup_n):
+def skip_list(non_u, ambig, rf, module, judged, before, dedup_n, non_ic=(), redundant=()):
     skips = []
     if non_u: skips.append({"code": "DECOUPLE_NON_U_ANCHOR_SKIPPED", "reason": f"非U位号电源网器件不作锚点(heuristic_no_standard):{','.join(non_u[:12])};去重{before}->{dedup_n},判距电容{judged}个"})
     if ambig: skips.append({"code": "DECOUPLE_ANCHOR_AMBIGUOUS", "reason": f"同网连接器锚点归属不确定未判距:{','.join(map(str, ambig[:12]))}(skipped非clean)"})
     if rf: skips.append({"code": "DECOUPLE_RF_CAP_SKIPPED", "reason": f"<1nF RF/匹配电容不判去耦:{','.join(map(str, rf[:12]))}"})
     if module: skips.append({"code": "DECOUPLE_MODULE_ANCHOR_SKIPPED", "reason": f"模组锚点内部去耦未知未判距:{','.join(map(str, module[:12]))}(skipped非clean)"})
+    if non_ic: skips.append({"code": "DECOUPLE_NON_IC_ANCHOR_SKIPPED", "reason": f"U位号误标被动器件不作IC锚点:{','.join(map(str, non_ic[:12]))}(skipped非clean)"})
+    if redundant: skips.append({"code": "DECOUPLE_REDUNDANT_SUPPRESSED", "reason": f"远距电容锚点已有近端电容服务或同锚点非最近电容,不重复报缺陷:{','.join(map(str, redundant[:12]))}"})
     if not judged: skips.append({"code": "DECOUPLE_NO_CAPS_JUDGED", "reason": f"无电容被判距(覆盖率0),未签核(skipped非clean);去重{before}->{dedup_n}"})
     return skips

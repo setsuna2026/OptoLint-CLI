@@ -67,7 +67,7 @@ python3 cli/optolint.py lint samples/bad --svg /tmp/bad.svg --patch /tmp/bad.pat
 ## 怎么验证自己装对了？
 
 ```bash
-python3 -m pytest tests/ -q        # 预期 509 passed, 1 skipped（2026-12-31 实测）
+python3 -m pytest tests/ -q        # 预期 522 passed, 1 skipped（2026-12-31 实测）
 python3 scripts/check_loc.py       # 单文件 ≤60 逻辑行门禁，预期 EXIT=0
 python3 cli/optolint.py lint samples/good   # 预期 pass，EXIT=0
 python3 cli/optolint.py lint samples/bad    # 预期 fail，EXIT=2

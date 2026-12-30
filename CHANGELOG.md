@@ -5,13 +5,15 @@
 及 skill/manifest.json 版本 0.2.0 对齐）：确定性核心与合成基准已跑通；
 真实嘉立创 EDA 桌面端 `.eprj3` 样本字段对齐仍在进行，尚未宣称真实工程兼容。
 下方 v0.1 为历史条目。
-现状（2026-12-31）：≥47 commit（截至 e2f2f93），509 passed、1 skipped。
+现状（2026-12-31）：≥68 commit（截至 b724bad），522 passed、1 skipped。
 
 ## 未发布 — v0.2（开发中，未打 tag；2026-12-31）
 
-现状统一口径：≥47 commit（截至 e2f2f93），`pytest tests/ -q` 509 passed、1 skipped（2026-12-31 实测）。
+现状统一口径：≥68 commit（截至 b724bad），`pytest tests/ -q` 522 passed、1 skipped（2026-12-31 实测）。
 
 ### 新增
+
+- WO-B13b/B14b：DECOUPLE 锚点归属修复（U 位号误标被动器件不作 IC 锚、电容组只报最近、已服务冗余抑制显式 skip）+ FP 三集口径入 README：金标样本内 TP7/FP0、Q6–Q8 修复前 66.7%→修复后 TP3/FP0/不可判 1、备选 4 板样本外 TP7/FP1=12.5%（分母 8 条，小样本不外推）；全仓 522 passed、1 skipped。
 
 - WO-B58：hv 隔离域低压侧推断修复——eprj3 无 side 属性时，全脚在光耦输出侧网域（COL/EM 脚网）或 ISO 类网名（`GND_ISO`/`VCC_ISO`/`ISO_OUT`）内的非光耦元件判低压侧，跨域元件（如同时接 VCC_3V3/GND 与 ISO_OUT 的连接器 J1）不判侧、光耦本身不入低压侧、无高压对象仍 skipped；间距仍中心距近似、缺封装参数仍 `HV_CLEARANCE_UNSOLVED`，不靠推断变绿。opto_tia_demo[REAL_ENGINE_SELF_BUILT] R4 判低压侧，`r_hv_clearance` 由 skipped（高压侧1/低压侧0）转 triggered（仅 UNSOLVED warning，中心距约 10.93mm>5mm 无间距 error），整板 score 85→80、warning 4、triggered 4/skipped 3/clean 1；合成回归 5 例（间距不足仍报/正常隔离不误报/无高压对象仍 skip/输出网无 ISO 名靠两侧推断/真板判定），全仓 509 passed、1 skipped。
 
