@@ -16,21 +16,14 @@ def _nested_names(c):
     # ({"name":"LED0603",...}),part_text只拼字符串会漏掉嵌套name(WO-B63:
     # 555板D1/D2型号KT-0603G/B、Value GREEN/BLUE,LED证据只在嵌套name里)。
     # 只展开name/title,不展开uuid/source,避免随机串误触发;颜色Value不作证据。
-    out = []
-    def walk(v):
-        if isinstance(v, dict):
-            out.extend(v[k] for k in ("name", "title") if isinstance(v.get(k), str))
-        elif isinstance(v, (list, tuple)):
-            for x in v: walk(x)
-    for v in mapping(c.get("attrs")).values(): walk(v)
-    return " ".join(out)
+    def walk(v): return [v[k] for k in ("name", "title") if isinstance(v.get(k), str)] if isinstance(v, dict) else [x for i in v for x in walk(i)] if isinstance(v, (list, tuple)) else []
+    return " ".join(x for v in mapping(c.get("attrs")).values() for x in walk(v))
 def _is_led(c):
     # 连接器/IC/阻容位号不算LED串(OLED连接器J2曾误报)。WO-B56:仅D位号不足以
     # 区分LED/PD/普通二极管(B48口径),须LED位号或型号/属性明示LED/发光二极管/Vf;
     # 明示PD(photodiode/光电二极管/BPW系)永不入LED组。认不出=D位号走skipped非clean。
     # WO-B63:嵌套dict的name/title同属明示证据,PD排除同样对其生效。
-    ref = str(c.get("refdes") or "").upper()
-    text = part_text(c, "kind", "type", "model", "role", attr_keys=True) + " " + _nested_names(c)
+    ref, text = str(c.get("refdes") or "").upper(), part_text(c, "kind", "type", "model", "role", attr_keys=True) + " " + _nested_names(c)
     return not re.match(r"(J|CN|U|R|C|L|Q)\d", ref) and not _PD.search(text) and (bool(re.match(r"LED\d", ref)) or "led" in text.lower() or "发光二极管" in text or _get(c.get("attrs"), ("vf", "vf_v", "forward_voltage")) is not None)
 def _ohms(c):
     # 阻值:attrs Value/Resistance优先,型号次之;嘉立创导出常只在Description文本
@@ -49,8 +42,7 @@ def _groups(comps, nets):
         net_of.update({r: name for r in refs if r not in net_of})
         if refs and not POWER.match(str(name or "")) and not str(name).startswith(("+", "-")):
             for r in refs[1:]: parent[find(r)] = find(refs[0])
-    out = {}; [out.setdefault(find(c["refdes"]), []).append(c) for c in comps if c.get("refdes")]
-    return list(out.values()), net_of
+    out = {}; [out.setdefault(find(c["refdes"]), []).append(c) for c in comps if c.get("refdes")]; return list(out.values()), net_of
 def check_with_state(components, nets, params=None):
     params, alerts, skips, led_groups = mapping(params), [], [], 0; groups, net_of = _groups(component_list(components), nets)
     def add(level, code, ref, msg): alerts.append({"level": level, "code": code, "refdes": ref, "net": net_of.get(ref) or "", "message": msg})
