@@ -44,7 +44,8 @@ def inspect_schema(path):
         for line in lines:
             stats["lines"] += 1
             if not line.strip(): stats["blank_lines"] += 1; continue
-            rec = parse_probe_line(line)
+            try: rec = parse_probe_line(line)
+            except RecursionError: rec = None  # 深嵌套JSON在批量探针层计坏行,不中断整批扫描
             if rec is None:
                 stats["bad_lines"] += 1; continue
             stats["records"] += 1
