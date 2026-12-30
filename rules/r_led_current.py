@@ -1,5 +1,6 @@
 """LED串电流/限流电阻功耗降额:check(components,nets,params)->告警list,无问题[]。components=loader格式(refdes/model/attrs);nets={name:[refdes]}或[{name,pins}]。
-params:supply_voltage_v/led_vf_v/led_if_max_a/resistor_power_w/derating_factor(默认0.5,允许=额定×降额);attrs可覆盖Vf/If_max/阻值/功率,单位串可解析(20mA/4.7kΩ)。I=(Vcc-n·Vf)/R,P=I²R。"""
+params:supply_voltage_v/led_vf_v/led_if_max_a/resistor_power_w/derating_factor;attrs可覆盖Vf/If_max/阻值/功率,单位串可解析(20mA/4.7kΩ)。I=(Vcc-n·Vf)/R,P=I²R。
+降额默认50%只是本项目工程阈值,不是通用标准;NASA EEE-INST-002对贴片膜电阻给功率系数0.6(电压0.8),且仅在温度≤T1时成立,高于T1须按曲线线性降额,本规则未建温度轴。"""
 import re
 POWER = {"GND", "VCC", "VDD", "VSS", "AGND", "DGND", "PGND", "EARTH"}
 def _num(v, kind=""):
@@ -55,5 +56,5 @@ def check(components, nets, params):
             rated = _get(c.get("attrs"), ("rated_power_w", "power_w", "power")) or _get(params, ("resistor_power_w", "resistor_rated_power_w", "rated_power_w"))
             if rated and cur * cur * r > rated * derate:
                 add("error" if cur * cur * r > rated else "warning", "RESISTOR_POWER_OVER_DERATING", c["refdes"],
-                    f"限流电阻功耗{cur*cur*r*1e3:.0f}mW超降额允许{rated*derate*1e3:.0f}mW(额定{rated*1e3:.0f}mW×{derate})")
+                    f"限流电阻功耗{cur*cur*r*1e3:.0f}mW超工程阈值允许{rated*derate*1e3:.0f}mW(额定{rated*1e3:.0f}mW×{derate*100:g}%;默认50%非通用标准,EEE-INST-002贴片膜电阻0.6仅≤T1)")
     return alerts

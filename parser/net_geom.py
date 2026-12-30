@@ -1,5 +1,5 @@
-"""从 .eprj3 记录提取网络几何：引脚-网络、走线长度、元件间距、铜皮占位。坐标假设默认 PCB mil（1 mil=0.0254 mm），原理图 10 mil 传 unit_scale_mm=0.254；字段名容忍别名。"""
-import math; from itertools import combinations; from pathlib import Path
+"""提取 .eprj3 网络几何。坐标默认 PCB mil。PAD_NET 参考 Apache-2.0 format-skill：componentId/padNum/padId 只在 keyed id 里，载荷 padNet；合成别名兼容。"""
+import json, math; from itertools import combinations; from pathlib import Path
 try: from .eprj3_loader import SOURCE_SUFFIXES, load_components, parse_record_line
 except ImportError: from eprj3_loader import SOURCE_SUFFIXES, load_components, parse_record_line
 def _g(p, *keys): return next((p[k] for k in keys if p.get(k) is not None), None)
@@ -27,11 +27,17 @@ def extract_net_geometry(project_dir, unit_scale_mm=0.0254):
             if rec is None:
                 stats["bad_lines"] += 1; continue
             stats["records"] += 1; head, p = rec
-            kind, name = head["type"], _g(p, "netName", "name", "net")
+            kind, name = head["type"], _g(p, "padNet", "netName", "name", "net")
             if kind == "PAD_NET":
                 cid = _g(p, "componentId", "parentId", "component_id")
+                pad_num, pad_id = _g(p, "pinNumber", "pin", "padNumber", "pad", "padNum"), head.get("id")
+                if cid is None and isinstance(pad_id, str) and pad_id.startswith("["):
+                    try: seg = json.loads(pad_id)
+                    except json.JSONDecodeError: seg = []
+                    if len(seg) >= 3 and seg[0] == "PAD_NET": cid, pad_num = seg[1], seg[2]
+                    if len(seg) >= 4: pad_id = seg[3]
                 pin = {"component_id": cid, "refdes": (by_id.get(cid) or {}).get("refdes"),
-                       "pin": _g(p, "pinNumber", "pin", "padNumber", "pad"), "net": name, "pad_id": head["id"]}
+                       "pin": pad_num, "net": name, "pad_id": pad_id}
                 pin_nets.append(pin); net(name)["pins"].append(pin)
             elif kind == "NET": net(name)
             elif kind in ("LINE", "WIRE"):
@@ -41,15 +47,13 @@ def extract_net_geometry(project_dir, unit_scale_mm=0.0254):
                     n["trace_length_mm"] += length
                     n["segments"].append({"layerId": p.get("layerId"), "points": pts, "length_mm": length,
                                           "source_file": str(path.relative_to(root))})
-            elif kind == "POLY":
+            elif kind in ("POLY", "FILL", "POUR", "POURED"):  # PCB 走线=FILL 闭合薄多边形，铺铜=POUR/POURED
                 pts, area = _pts(p), _area(_pts(p))
                 copper.append({"id": head["id"], "net": name, "layerId": p.get("layerId"), "points": pts,
                                "area_mm2": None if area is None else area * unit_scale_mm ** 2,
                                "placeholder": True, "note": "仅轮廓占位，未算实际铺铜填充/挖空/避让"})
     placed = [c for c in comps if isinstance(c.get("x"), (int, float)) and isinstance(c.get("y"), (int, float))]
-    spacing = [{"a": a["refdes"] or a["id"], "b": b["refdes"] or b["id"],
-                "distance_mm": math.hypot(a["x"] - b["x"], a["y"] - b["y"]) * unit_scale_mm}
-               for a, b in combinations(placed, 2)]
+    spacing = [{"a": a["refdes"] or a["id"], "b": b["refdes"] or b["id"], "distance_mm": math.hypot(a["x"] - b["x"], a["y"] - b["y"]) * unit_scale_mm} for a, b in combinations(placed, 2)]
     spacing.sort(key=lambda s: s["distance_mm"])
     return {"assumptions": {"coordinate_unit": "mil (assumed)", "unit_scale_mm": unit_scale_mm},
             "pin_nets": pin_nets, "nets": nets, "component_spacing": spacing,

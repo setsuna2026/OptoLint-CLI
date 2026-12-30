@@ -1,4 +1,4 @@
-"""r_hv_clearance 好/坏例:默认表250V->5mm(见规则文件假设)。"""
+"""r_hv_clearance 好/坏例:默认工程估算表250V->5mm,非IEC 60664认证爬电值。"""
 import sys
 from pathlib import Path
 
@@ -26,6 +26,8 @@ def test_bad_opto_too_close_to_lv():
     a = alerts[0]
     assert (a["level"], a["code"], a["refdes"]) == ("error", "HV_CLEARANCE", "U1")
     assert "R5" in a["message"] and "3.00mm" in a["message"] and "5.00mm" in a["message"]
+    assert "默认工程估算间距(非IEC 60664认证爬电值)" in a["message"]
+    assert "爬电要求" not in a["message"]
 
 
 def test_bad_side_from_net_voltage():
@@ -40,7 +42,9 @@ def test_custom_table_and_override():
     comps = [OPTO, lv("R5", 3)]
     assert check(comps, [], {"voltage_v": 100,
                              "clearance_table_mm": [[100, 2.0]]}) == []
-    assert len(check(comps, [], {"min_clearance_mm": 4.0})) == 1
+    alerts = check(comps, [], {"min_clearance_mm": 4.0})
+    assert len(alerts) == 1
+    assert "用户给定间距要求(未按IEC 60664认证)4.00mm" in alerts[0]["message"]
 
 
 def test_mil_unit_and_package_size():

@@ -1,7 +1,6 @@
-"""TIA参数综合(纯函数)。二阶模型:A(s)=wu/s,wu=2pi*GBW,Cin为PD+杂散+运放输入集总,
-忽略Rf寄生/负载/第二极点。w0=sqrt(wu/(Rf(Cin+Cf))),Q=1/[w0(Rf*Cf+1/wu)]。
-Cf由目标Q反解(迭代+回代校验,发散转解析解);Q上限Qmax(s=wu*Rf*Cin:
-s>=1/2时sqrt(s),否则1/(2sqrt(1-s))),超限无解。f-3dB/相位裕度为二阶精确/稳定式。"""
+"""TIA参数综合(纯函数)。二阶模型:A(s)=wu/s,wu=2pi*GBW,Cin为PD+杂散+运放输入集总(未拆CJ+CDIFF+CCM,无PCB寄生1-2pF经验项),忽略Rf寄生/负载/第二极点。
+w0=sqrt(wu/(Rf(Cin+Cf))),Q=1/[w0(Rf*Cf+1/wu)]。默认q_target=1/sqrt(2)即Butterworth,对齐TI TIA计算器口径(E2E工程师述其计算器用65度相位裕度/Q=0.707;参考16-references.md第2节);这不是TI SBOA055的45度闭式Cf,勿混引。
+Cf由目标Q反解完整二阶式(迭代+回代校验,发散转解析解);Q上限Qmax(s=wu*Rf*Cin:s>=1/2时sqrt(s),否则1/(2sqrt(1-s))),超限无解。f-3dB为二阶精确式;相位裕度由阻尼比zeta=1/(2Q)估算,非环路增益L(jw)实测值,Cf>0时反馈零点另供正相位,故此估算偏保守(约低几度)。"""
 import math
 from dataclasses import dataclass
 
