@@ -1,8 +1,7 @@
 # OptoLint-CLI：嘉立创EDA 光电前端确定性签核与计算工具
 
-<!-- CI 徽章占位：仓库公开到 GitHub 后，把 OWNER/REPO 换成真实账号/仓库名即生效。
-     工作流见 .github/workflows/ci.yml（push 时 Python 3.11/3.12 矩阵跑 pytest + check_loc）。 -->
-[![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
+<!-- 工作流见 .github/workflows/ci.yml（push 时 Python 3.11/3.12 矩阵跑 pytest + check_loc）。 -->
+[![CI](https://github.com/setsuna2026/OptoLint-CLI/actions/workflows/ci.yml/badge.svg)](https://github.com/setsuna2026/OptoLint-CLI/actions/workflows/ci.yml)
 
 > 版本：v0.2（开发中，核心层已落地）
 >
