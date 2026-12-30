@@ -1,4 +1,4 @@
-"""r_hv_clearance 好/坏例:默认工程估算表250V->5mm,非IEC 60664认证爬电值。"""
+"""r_hv_clearance 好/坏例:默认工程估算表250V->5mm,非爬电/电气间隙。"""
 import sys
 from pathlib import Path
 
@@ -26,7 +26,8 @@ def test_bad_opto_too_close_to_lv():
     a = alerts[0]
     assert (a["level"], a["code"], a["refdes"]) == ("error", "HV_CLEARANCE", "U1")
     assert "R5" in a["message"] and "3.00mm" in a["message"] and "5.00mm" in a["message"]
-    assert "默认工程估算间距(非IEC 60664认证爬电值)" in a["message"]
+    assert "默认工程估算间距(未按IEC 60664认证)" in a["message"]
+    assert all(word in a["message"] for word in ("中心距", "元件间距", "近似", "非爬电距离", "非电气间隙"))
     assert "爬电要求" not in a["message"]
 
 
@@ -36,6 +37,7 @@ def test_bad_side_from_net_voltage():
             {"name": "VCC_3V3", "voltage_v": 3.3, "refdes": ["R6"]}]
     alerts = check(comps, nets, {"clearance_table_mm": {250: 5.0}, "voltage_v": 220})
     assert len(alerts) == 1 and alerts[0]["net"] == "HV_BUS"
+    assert all(word in alerts[0]["message"] for word in ("近似", "非爬电距离", "非电气间隙"))
 
 
 def test_custom_table_and_override():
@@ -45,13 +47,16 @@ def test_custom_table_and_override():
     alerts = check(comps, [], {"min_clearance_mm": 4.0})
     assert len(alerts) == 1
     assert "用户给定间距要求(未按IEC 60664认证)4.00mm" in alerts[0]["message"]
+    assert all(word in alerts[0]["message"] for word in ("近似", "非爬电距离", "非电气间隙"))
 
 
 def test_mil_unit_and_package_size():
     comps = [OPTO, lv("R5", 100)]  # 100mil=2.54mm<5mm
     assert len(check(comps, [], {"coord_unit": "mil"})) == 1
     big = [dict(OPTO, width_mm=4, height_mm=3), lv("R5", 6, width_mm=4, height_mm=3)]
-    assert len(check(big, [], {"voltage_v": 250})) == 1  # 中心6-半径2.5*2=1mm
+    alerts = check(big, [], {"voltage_v": 250})
+    assert len(alerts) == 1 and "1.00mm" in alerts[0]["message"]  # 中心6-半径2.5*2=1mm
+    assert all(word in alerts[0]["message"] for word in ("近似", "非爬电距离", "非电气间隙"))
 
 
 def test_unknown_side_or_missing_xy_skipped():

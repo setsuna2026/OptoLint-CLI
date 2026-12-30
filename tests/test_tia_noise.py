@@ -37,9 +37,14 @@ def test_extreme_rf_no_crash():
         assert all(math.isfinite(v) for v in r.values())
 
 
-def test_zero_bandwidth_and_zero_signal():
-    r = tia_noise(RF, 0.0, i_signal_a=1e-6, en_v_sqrt_hz=5e-9)
-    assert r["v_total_noise"] == 0.0 and r["snr_db"] == math.inf
+@pytest.mark.parametrize("bandwidth", [0.0, -1.0])
+@pytest.mark.parametrize("signal", [0.0, 1e-6])
+def test_nonpositive_bandwidth_rejected(bandwidth, signal):
+    with pytest.raises(ValueError, match="bandwidth_hz"):
+        tia_noise(RF, bandwidth, i_signal_a=signal, en_v_sqrt_hz=5e-9)
+
+
+def test_zero_signal():
     assert tia_noise(RF, B)["snr_db"] == -math.inf
 
 

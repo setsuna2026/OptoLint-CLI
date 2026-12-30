@@ -73,7 +73,7 @@ def check(components, nets=None, params=None):
     required = _required(params); scale = UNIT_MM.get(as_text(params.get("coord_unit", "mm")), 1.0)
     if required is None: return []
     basis = ("用户给定间距要求(未按IEC 60664认证)" if params.get("min_clearance_mm") is not None
-             or params.get("clearance_table_mm") else "默认工程估算间距(非IEC 60664认证爬电值)")
+             or params.get("clearance_table_mm") else "默认工程估算间距(未按IEC 60664认证)")
     net_map = _net_map(nets, threshold)
     placed = [(side, net, c) for c in component_list(components)
               if number(c.get("x")) is not None and number(c.get("y")) is not None
@@ -85,5 +85,6 @@ def check(components, nets=None, params=None):
             if dist < required:
                 alerts.append({"level": "error", "code": "HV_CLEARANCE", "refdes": hv.get("refdes"),
                     "net": hv_net or lv_net or "", "message": f"{hv.get('refdes')}(高压/光耦侧)与"
-                    f"{lv.get('refdes')}(低压侧)间距约{dist:.2f}mm<{basis}{required:.2f}mm,请拉开布局或开槽并按适用安规复核"})
+                    f"{lv.get('refdes')}(低压侧)中心距/元件间距近似{dist:.2f}mm（非爬电距离、非电气间隙）"
+                    f"<{basis}{required:.2f}mm,请拉开布局或开槽并按适用安规复核"})
     return alerts

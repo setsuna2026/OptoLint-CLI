@@ -13,7 +13,7 @@ RULES = {
     "TIA_PD_ON_NONINVERTING": ("PD连接引脚", "光电二极管改接运放反相输入端"), "TIA_FEEDBACK_TO_NONINVERTING": ("反馈网络连接", "Rf/Cf 改接在输出与反相输入之间"),
     "TIA_FEEDBACK_MISSING": ("反馈电阻Rf", "输出与反相输入间加Rf，阻值按TIA计算选"), "TIA_HIZ_TRACE_TOO_LONG": ("高阻节点走线", "PD紧靠运放反相端，缩短高阻节点走线"),
     "NO_GUARD_RING": ("保护环", "高阻节点周围加接参考电位的保护环并挖空铺铜"), "POUR_NOT_KEPT_OUT": ("铺铜挖空", "高阻节点下方/周围铺铜挖空，避免寄生电容与漏电"),
-    "HV_CLEARANCE": ("高压间距", "拉开高压与低压间距至爬电要求，必要时开槽"), "DECOUPLE_FAR": ("退耦电容位置", "退耦电容移至电源引脚附近规定距离内"),
+    "HV_CLEARANCE": ("高压间距", "拉开高压与低压元件至间距要求，并按适用安规复核"), "DECOUPLE_FAR": ("退耦电容位置", "退耦电容移至电源引脚附近规定距离内"),
     "DECOUPLE_NO_POWER_PIN": ("退耦电容连接", "确认退耦电容一端接电源网、一端接地"), "KEEPOUT_COMPONENT": ("元件位置", "元件移出光窗Keepout区"), "KEEPOUT_TRACE": ("走线路径", "走线绕开光窗Keepout区"),
     "PD_OPAMP_DIST_EXCEEDED": ("PD-运放间距", "PD移近运放反相输入端至规定距离内")}
 ALIASES = {"阻值": ("resistance", "value_ohm", "value", "值"), "功率": ("rated_power_w", "power_w", "power")}

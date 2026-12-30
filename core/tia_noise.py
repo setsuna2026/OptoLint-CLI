@@ -1,7 +1,7 @@
 """TIA(跨阻放大器)噪声纯函数,无副作用。
 
 假设(解析估算,非SPICE):
-1. 带宽B为噪声等效带宽(砖墙积分0~B),各噪声源白色、互不相关,RSS合成
+1. 带宽B须>0,为噪声等效带宽(砖墙积分0~B),各噪声源白色、互不相关,RSS合成
    (TI Art Kay光电二极管噪声文同此合成法);忽略1/f噪声与Cf滚降,
    电压噪声项仅近似,不恒为上界(真值噪声增益用Cin+Cf)。
 2. Rf热噪声:输出 sqrt(4kT*Rf*B)(ADI MT-050);散粒噪声:
@@ -26,11 +26,11 @@ def tia_noise(rf_ohm, bandwidth_hz, i_signal_a=0.0, i_dark_a=0.0,
                 in_a_sqrt_hz=in_a_sqrt_hz, c_in_f=c_in_f, temp_k=temp_k)
     if any(not math.isfinite(v) for v in vals.values()):
         raise ValueError("参数须为有限数")
-    if rf_ohm <= 0 or temp_k <= 0:
-        raise ValueError("rf_ohm与temp_k须>0")
-    if min(bandwidth_hz, i_signal_a, i_dark_a, en_v_sqrt_hz,
+    if rf_ohm <= 0 or bandwidth_hz <= 0 or temp_k <= 0:
+        raise ValueError("rf_ohm、bandwidth_hz与temp_k须>0")
+    if min(i_signal_a, i_dark_a, en_v_sqrt_hz,
            in_a_sqrt_hz, c_in_f) < 0:
-        raise ValueError("带宽/电流/噪声密度/电容须>=0")
+        raise ValueError("电流/噪声密度/电容须>=0")
     b, rf, sq_b = bandwidth_hz, rf_ohm, math.sqrt(bandwidth_hz)
     v_rf = math.sqrt(4 * K_B * temp_k * b) * math.sqrt(rf)          # Rf热噪声
     v_shot = rf * math.sqrt(2 * Q_E * (i_signal_a + i_dark_a) * b)  # 散粒噪声
