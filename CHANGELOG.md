@@ -15,11 +15,11 @@
 
 - WO-B13b/B14b：DECOUPLE 锚点归属修复（U 位号误标被动器件不作 IC 锚、电容组只报最近、已服务冗余抑制显式 skip）+ FP 三集口径入 README：金标样本内 TP7/FP0、Q6–Q8 修复前 66.7%→修复后 TP3/FP0/不可判 1、备选 4 板样本外 TP7/FP1=12.5%（分母 8 条，小样本不外推）；全仓 522 passed、1 skipped。
 
-- WO-B58：hv 隔离域低压侧推断修复——eprj3 无 side 属性时，全脚在光耦输出侧网域（COL/EM 脚网）或 ISO 类网名（`GND_ISO`/`VCC_ISO`/`ISO_OUT`）内的非光耦元件判低压侧，跨域元件（如同时接 VCC_3V3/GND 与 ISO_OUT 的连接器 J1）不判侧、光耦本身不入低压侧、无高压对象仍 skipped；间距仍中心距近似、缺封装参数仍 `HV_CLEARANCE_UNSOLVED`，不靠推断变绿。opto_tia_demo[REAL_ENGINE_SELF_BUILT] R4 判低压侧，`r_hv_clearance` 由 skipped（高压侧1/低压侧0）转 triggered（仅 UNSOLVED warning，中心距约 10.93mm>5mm 无间距 error），整板 score 85→80、warning 4、triggered 4/skipped 3/clean 1；合成回归 5 例（间距不足仍报/正常隔离不误报/无高压对象仍 skip/输出网无 ISO 名靠两侧推断/真板判定），全仓 509 passed、1 skipped。
+- WO-B58：hv 隔离域低压侧推断修复——eprj3 无 side 属性时，全脚在光耦输出侧网域（COL/EM 脚网）或 ISO 类网名（`GND_ISO`/`VCC_ISO`/`ISO_OUT`）内的非光耦元件判低压侧，跨域元件（如同时接 VCC_3V3/GND 与 ISO_OUT 的连接器 J1）不判侧、光耦本身不入低压侧、无高压对象仍 skipped；间距仍中心距近似、缺封装参数仍 `HV_CLEARANCE_UNSOLVED`，不靠推断变绿。opto_tia_demo[REAL_ENGINE_SELF_BUILT] R4 判低压侧，`r_hv_clearance` 由 skipped（高压侧1/低压侧0）转 triggered（仅 UNSOLVED warning，中心距约 10.93mm>5mm 无间距 error），整板 score 85→80、warning 4、triggered 4/skipped 3/clean 1；合成回归 5 例（间距不足仍报/正常隔离不误报/无高压对象仍 skip/输出网无 ISO 名靠两侧推断/真板判定），全仓当时 509 个通过、1 跳过。
 
-- WO-B56：LED 分组与阻值抽取修复——仅 D 位号不再认 LED（须 LED 位号或型号/属性明示 LED/发光二极管/Vf，明示 PD 含 BPW 系永不入 LED 组，B48 口径）；电源网识别含 `VCC_3V3`/`VCC_ISO`/`GND_ISO` 类带后缀网名，不再整板并组；限流阻值可从 Description `Resistance:330Ω` 抽取。opto_tia_demo 带 params 示例（假设典型 3.3V/Vf 2.0V/If 20mA）`r_led_current` 由 triggered `LED_PARAMS_MISSING` 转 clean（I≈3.9mA），无 params 基线仍 skipped 且组仅 D2；合成回归 3 例（PD 不误分/超流仍报/普通二极管不认 LED），全仓 509 passed、1 skipped。
+- WO-B56：LED 分组与阻值抽取修复——仅 D 位号不再认 LED（须 LED 位号或型号/属性明示 LED/发光二极管/Vf，明示 PD 含 BPW 系永不入 LED 组，B48 口径）；电源网识别含 `VCC_3V3`/`VCC_ISO`/`GND_ISO` 类带后缀网名，不再整板并组；限流阻值可从 Description `Resistance:330Ω` 抽取。opto_tia_demo 带 params 示例（假设典型 3.3V/Vf 2.0V/If 20mA）`r_led_current` 由 triggered `LED_PARAMS_MISSING` 转 clean（I≈3.9mA），无 params 基线仍 skipped 且组仅 D2；合成回归 3 例（PD 不误分/超流仍报/普通二极管不认 LED），全仓当时 509 个通过、1 跳过。
 
-- WO-B53：decouple 部分判定——已判距电容>0 且有真未知子项（模组锚点内部去耦未知/连接器归属不确定）时发 info `DECOUPLE_PARTIAL_JUDGED`（已判距数+未知位号+非全 clean），skip 子项保留，整条不再 skipped 掩盖已知结果、亦不报全 clean；全未知仍 skipped、全已知不变、non-U/RF 启发式排除口径不变。normal_ldo_demo 现口径 score 99、info 1、triggered 1/skipped 7/clean 0（取代 WO-B49b 的 100/8-8 skipped）；全仓 509 passed、1 skipped。
+- WO-B53：decouple 部分判定——已判距电容>0 且有真未知子项（模组锚点内部去耦未知/连接器归属不确定）时发 info `DECOUPLE_PARTIAL_JUDGED`（已判距数+未知位号+非全 clean），skip 子项保留，整条不再 skipped 掩盖已知结果、亦不报全 clean；全未知仍 skipped、全已知不变、non-U/RF 启发式排除口径不变。normal_ldo_demo 现口径 score 99、info 1、triggered 1/skipped 7/clean 0（取代 WO-B49b 的 100/8-8 skipped）；全仓当时 509 个通过、1 跳过。
 
 - WO-B49b：score 口径文档同步——自建双板现口径 opto_tia_demo score 85/warn（error 0、warning 3、triggered 3/skipped 4/clean 1，tia 解锁后口径）、normal_ldo_demo score 100 但 8/8 规则 skipped（skipped≠clean）；全仓当时 494 通过、1 skipped（现口径见 WO-B53）。
 - WO-B06a/B06b：8 条规则全上报 SKIP 三态（triggered/skipped/clean，coverage=reported），未签核显式 skipped 非 clean；bad_ratio>20% PARSE_DEGRADED 禁 pass（当时全量通过，数字见上方现状口径）。
@@ -35,7 +35,7 @@
 
 ### 新增
 
-- WO-B53：decouple 部分判定——已判距电容>0 且有真未知子项（模组锚点内部去耦未知/连接器归属不确定）时发 info `DECOUPLE_PARTIAL_JUDGED`（已判距数+未知位号+非全 clean），skip 子项保留，整条不再 skipped 掩盖已知结果、亦不报全 clean；全未知仍 skipped、全已知不变、non-U/RF 启发式排除口径不变。normal_ldo_demo 现口径 score 99、info 1、triggered 1/skipped 7/clean 0（取代 WO-B49b 的 100/8-8 skipped）；全仓 509 passed、1 skipped。
+- WO-B53：decouple 部分判定——已判距电容>0 且有真未知子项（模组锚点内部去耦未知/连接器归属不确定）时发 info `DECOUPLE_PARTIAL_JUDGED`（已判距数+未知位号+非全 clean），skip 子项保留，整条不再 skipped 掩盖已知结果、亦不报全 clean；全未知仍 skipped、全已知不变、non-U/RF 启发式排除口径不变。normal_ldo_demo 现口径 score 99、info 1、triggered 1/skipped 7/clean 0（取代 WO-B49b 的 100/8-8 skipped）；全仓当时 509 个通过、1 跳过。
 
 - 项目骨架、中文 README、spec/report 双 JSON Schema、单文件逻辑行门禁。
 - 确定性物理核：光电链路预算、TIA 参数/带宽/相位裕度、TIA 噪声、
