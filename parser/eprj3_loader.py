@@ -15,7 +15,7 @@ def load_components(project_dir):
     root = Path(project_dir)
     if not root.is_dir(): raise FileNotFoundError(f"工程目录不存在: {root}")
     comps, pending, parts, doc_types = {}, [], {}, {}
-    stats = dict(files=0, records=0, bad_lines=0, bad_attrs=0, orphan_attrs=0, skipped_records={})
+    stats = dict(files=0, records=0, bad_lines=0, bad_attrs=0, orphan_attrs=0, bad_part_id=0, dropped_pad_net=0, skipped_records={})
     for head, payload, source, document in iter_records(root, stats):
         kind = head["type"]
         if kind == "PART":

@@ -1,6 +1,6 @@
 """只读遍历探针输入：工程目录、文本记录文件或 ZIP 容器（不解压到磁盘）。"""
 from io import TextIOWrapper
-from json import JSONDecoder
+from json import JSONDecodeError, JSONDecoder
 from pathlib import Path
 from zipfile import BadZipFile, ZipFile, is_zipfile
 from parser.eprj3_loader import SOURCE_SUFFIXES
@@ -23,7 +23,7 @@ def parse_probe_line(line):
             if rest:
                 rest = rest[2:].lstrip()
                 if not rest: return None
-    except (ValueError, RecursionError): return None
+    except JSONDecodeError: return None
     if len(frames) < 2 or not isinstance(frames[0].get("type"), str) or not frames[0]["type"]: return None
     return frames[0], {**{f"frame_{i}": frame for i, frame in enumerate(frames[1:-1], 1)}, "payload": frames[-1]}
 

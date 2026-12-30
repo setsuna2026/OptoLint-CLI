@@ -9,7 +9,7 @@ def decode_attrs(attrs):
     for key, value in attrs.items():
         if isinstance(value, str) and value[:1] in "[{\"":
             try: value = json.loads(value)
-            except (ValueError, RecursionError): pass
+            except json.JSONDecodeError: pass
         out[key] = value
     return out
 
@@ -27,7 +27,9 @@ def merge(comps, cid, payload, source, stats):
     if attrs is not None and not isinstance(attrs, dict): stats["bad_attrs"] += 1; attrs = {}
     comp = comps.setdefault(cid, {"id": cid, "partId": None, "x": None, "y": None,
                                  "rotation": None, "attrs": {}, "source_file": source})
-    if isinstance(payload.get("partId"), str): comp["partId"] = payload["partId"]
+    pid = payload.get("partId")
+    if isinstance(pid, str) and pid: comp["partId"] = pid
+    elif pid is not None: stats["bad_part_id"] = stats.get("bad_part_id", 0) + 1
     prefer = source.lower().endswith(".epcb2") or not comp["source_file"].lower().endswith(".epcb2")
     for field in ("x", "y", "rotation"):
         value = payload.get(field)

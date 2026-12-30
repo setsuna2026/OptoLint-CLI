@@ -17,6 +17,7 @@ def _load(rules_dir):
             mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
             if not callable(getattr(mod, "check", None)): raise AttributeError("缺少可调用的 check 函数")
             out.append((path.stem, mod.check, None))
+        except RecursionError: raise
         except Exception as e: out.append((path.stem, None, f"{type(e).__name__}: {e}"))  # 加载失败隔离
     return out
 
@@ -34,6 +35,9 @@ def run_lint(project, rules_dir=None, parameters=None):
 def run_normalized(project, rules_dir=None, parameters=None):
     """供已规范化的 CLI 工程复用，确保规则、SVG 和修正建议使用相同坐标。"""
     warnings, suggestions, rules = [], [], _load(rules_dir or DEFAULT_RULES)
+    stats = project.get("stats") if isinstance(project.get("stats"), dict) else {}
+    for key, code, label in (("bad_part_id", "BAD_PART_ID", "partId无效被丢弃"), ("dropped_pad_net", "PAD_NET_DROPPED", "PAD_NET无效被丢网")):
+        if type(stats.get(key)) is int and stats[key] > 0: warnings.append({"level": "warning", "code": code, "message": f"{label} {stats[key]} 条"})
     for name, check, err in rules:
         try:
             if err: raise RuntimeError(f"规则加载失败 {err}")
@@ -45,6 +49,7 @@ def run_normalized(project, rules_dir=None, parameters=None):
                          "action": str(raw.get("suggestion") or raw["action"])[:2000]}
                     if "refdes" in warnings[-1]: s["refdes"] = warnings[-1]["refdes"]
                     suggestions.append(s)
+        except RecursionError: raise
         except Exception as e:  # 单规则崩溃隔离，记 error 继续
             warnings.append({"level": "error", "code": "RULE_CRASH", "message": f"{name}: {type(e).__name__}: {e}"[:2000]})
     n = {lv: sum(w["level"] == lv for w in warnings) for lv in ("info", "warning", "error")}

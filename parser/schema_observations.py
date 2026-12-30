@@ -48,7 +48,7 @@ def observe(out, kind, head, frames):
     if kind in NET_RECORD_TYPES: bump(netlist["record_types"], kind)
     if kind == "PAD_NET" and isinstance(head.get("id"), str):
         try: keyed = json.loads(head["id"])
-        except (ValueError, RecursionError): keyed = None
+        except json.JSONDecodeError: keyed = None
         if isinstance(keyed, list) and len(keyed) >= 4 and keyed[0] == "PAD_NET": netlist["keyed_pad_ids"] += 1
     for section, payload in {"header": head, **frames}.items():
         prefix = kind if section == "payload" else f"{kind}.{section}"

@@ -16,9 +16,11 @@ except ImportError:
 
 def extract_net_geometry(project_dir, unit_scale_mm=0.0254):
     """返回 {assumptions,pin_nets,nets,component_spacing,copper_regions,stats}。"""
-    root = Path(project_dir); comps = load_components(root)["components"] if root.is_dir() else []
+    root = Path(project_dir)
+    loaded = load_components(root) if root.is_dir() else {"components": [], "stats": {}}
+    comps = loaded["components"]
     by_id = {c["id"]: c for c in comps}; pin_nets, nets, copper = [], {}, []
-    stats = dict(files=0, records=0, bad_lines=0, skipped_records={})
+    stats = dict(files=0, records=0, bad_lines=0, bad_part_id=loaded["stats"].get("bad_part_id", 0), dropped_pad_net=0, skipped_records={})
     def net(name):
         return nets.setdefault(name or "?", {"pins": [], "segments": [], "trace_length_mm": 0.0})
     for head, p, source, document in iter_records(root, stats) if root.is_dir() else []:
@@ -27,7 +29,7 @@ def extract_net_geometry(project_dir, unit_scale_mm=0.0254):
         if document.get("docType") in ("SYMBOL", "FOOTPRINT", "DEVICE", "PANEL"):
             skip_record(stats, kind); continue
         if kind == "PAD_NET":
-            pin = pad_pin(head, p, by_id)
+            pin = pad_pin(head, p, by_id, stats)
             if pin is None: skip_record(stats, kind); continue
             pin["net"] = name
             pin_nets.append(pin); net(name)["pins"].append(pin)

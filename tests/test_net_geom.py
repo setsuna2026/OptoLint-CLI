@@ -19,8 +19,8 @@ def test_synth_pin_nets_and_traces():
     assert math.isclose(r["nets"]["TIA_OUT"]["trace_length_mm"],
                         math.hypot(100, 120) * 0.0254)
     assert len(r["nets"]["TIA_IN"]["segments"]) == 2
-    assert r["stats"] == {"files": 1, "records": 21, "bad_lines": 1,
-                          "skipped_records": {"DOCHEAD": 1, "COMPONENT": 3, "ATTR": 6}}
+    assert r["stats"] == {"files": 1, "records": 21, "bad_lines": 1, "bad_part_id": 0,
+                          "dropped_pad_net": 0, "skipped_records": {"DOCHEAD": 1, "COMPONENT": 3, "ATTR": 6}}
 
 def test_synth_spacing_and_copper_placeholder():
     r = extract_net_geometry(SAMPLE)

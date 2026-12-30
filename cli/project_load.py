@@ -24,6 +24,7 @@ def _dir_project(p, params):
             if rec and rec[0]["type"] == "NET" and isinstance(rec[1].get("length_mm"), (int, float)):
                 name = rec[1].get("netName") or rec[1].get("name")
                 nets.setdefault(name, {})["length_mm"] = rec[1]["length_mm"]
+    project.setdefault("stats", {})["dropped_pad_net"] = geom["stats"].get("dropped_pad_net", 0)
     project["nets"] = nets
     return project
 

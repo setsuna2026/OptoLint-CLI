@@ -10,14 +10,14 @@ def parse_record_line(line):
     if not line.endswith("|") or "||" not in line: return None
     parts = line[:-1].split("||")
     try: head = json.loads(parts[0])
-    except (ValueError, RecursionError): return None
+    except json.JSONDecodeError: return None
     if not isinstance(head, dict) or not isinstance(head.get("type"), str): return None
     if not head["type"]: return None
     if "id" not in head and head["type"] != "DOCHEAD": return None
     if "id" in head and type(head["id"]) not in (str, int): return None
     for i in range(1, len(parts)):
         try: payload = json.loads("||".join(parts[i:]))
-        except (ValueError, RecursionError): continue
+        except json.JSONDecodeError: continue
         if isinstance(payload, dict): return head, payload
     return None
 
