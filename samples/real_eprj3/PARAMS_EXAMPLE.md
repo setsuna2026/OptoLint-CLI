@@ -7,7 +7,7 @@
 
 文件名故意不用 `params.json`：CLI 会自动加载工程目录内的 `params.json`
 （`cli/project_load.py`），改名可保持双板默认 lint 基线不变
-（opto score 85/warn、normal score 99 且 triggered 1/skipped 7/clean 0，WO-B53 decouple 部分判定口径，skipped≠clean）。使用方式二选一：
+（opto score 80/warn 且 triggered 4/skipped 3/clean 1，WO-B58 hv 隔离域推断口径；normal score 99 且 triggered 1/skipped 7/clean 0，WO-B53 decouple 部分判定口径，skipped≠clean）。使用方式二选一：
 
 ```bash
 python3 cli/optolint.py lint samples/real_eprj3/opto_tia_demo \
@@ -62,9 +62,9 @@ python3 cli/optolint.py lint samples/real_eprj3/opto_tia_demo \
 | normal | `r_led_current` | skipped `LED_NO_GROUPS` | skipped `LED_NO_GROUPS`（不变） | 无 LED，合理不适用；给 LED 参数也不会变 |
 
 整板口径随之变化（示例 params 下实测）：opto EXIT=2、score 0
-（error 7 全为 keepout 穿窗、warning 3、triggered 4/skipped 2/clean 2，WO-B56 后 LED clean）；
+（error 7 全为 keepout 穿窗、warning 4、triggered 5/skipped 1/clean 2，WO-B56 后 LED clean、WO-B58 后 hv 判定）；
 normal EXIT=0、score 99（info 1 为 decouple 部分判定，triggered 1/skipped 6/clean 1；WO-B53 前为 100、0/7/1）。
-默认无 params 基线不受示例影响，仍为 opto 85/warn、normal 99（triggered 1/skipped 7/clean 0，WO-B53 部分判定口径）。
+默认无 params 基线不受示例影响，仍为 opto 80/warn、normal 99（triggered 1/skipped 7/clean 0，WO-B53 部分判定口径）。
 
 ## 结论
 

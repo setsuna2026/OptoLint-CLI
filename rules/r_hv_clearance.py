@@ -3,7 +3,9 @@
 #   会漏检大封装,给width/height(mm)则按外接圆半径扣减。
 # 2)侧别优先级:params hv_refdes/lv_refdes > 元件side/domain/attrs关键词
 #   > nets的side/voltage_v > 元件voltage_v(>hv_threshold_v默认60为高压)
-#   > 型号关键词(光耦按高压侧隔离器件计);判不出侧别或无坐标跳过。
+#   > 型号关键词(光耦按高压侧隔离器件计) > 隔离域推断(WO-B58:全脚在光耦
+#   输出侧网域/ISO类网名内判低压侧,跨域元件不判侧,见 _hv_domain);
+#   判不出侧别或无坐标跳过,无高压对象时隔离域元件 alone 仍 skipped。
 # 3)最小间距:params clearance_table_mm={电压V:间距mm}或[[V,mm],...],按
 #   工作电压(voltage_v/isolation_voltage_v,默认250)取不小于它的最小档;
 #   未给表且无min_clearance_mm:缺封装爬电/开槽参数,报warning级
@@ -16,6 +18,7 @@
 #   半径只是板上元件间距近似,不等于封装外部爬电。
 import math
 from rules._inputs import as_text, component_list, items, mapping, names, net_list, net_refs, number, part_text
+from rules._hv_domain import iso_lv_map
 
 DEFAULT_TABLE = {50: 1.0, 100: 2.0, 250: 5.0, 400: 8.0, 600: 12.0, 1000: 20.0}
 OPTO = ("opto", "光耦", "pc817", "el817", "tlp", "hcpl", "6n137", "ps2501", "l817")
@@ -23,8 +26,7 @@ HV_WORDS = ("hv", "high_voltage", "primary", "mains", "高压", "一次侧", "�
 LV_WORDS = ("lv", "low_voltage", "secondary", "低压", "二次侧", "selv"); UNIT_MM = {"mm": 1.0, "mil": 0.0254, "inch": 25.4}
 
 
-def _side_word(text):
-    return "hv" if any(w in text for w in HV_WORDS) else ("lv" if any(w in text for w in LV_WORDS) else None)
+def _side_word(text): return "hv" if any(w in text for w in HV_WORDS) else ("lv" if any(w in text for w in LV_WORDS) else None)
 
 
 def _voltage_side(row, threshold):
@@ -51,13 +53,13 @@ def _required(params):
     return next((mm for v, mm in pairs if volt <= v), pairs[-1][1])
 
 
-def _classify(c, params, net_map, threshold):
+def _classify(c, params, net_map, threshold, iso_map):
     ref = str(c.get("refdes") or ""); net_side, net = net_map.get(ref, (None, None))
     forced = "hv" if ref in names(params.get("hv_refdes")) else ("lv" if ref in names(params.get("lv_refdes")) else None)
     if forced: return forced, net
     text = part_text(c, "refdes", "model", "type", "side", "domain").lower()
-    side = _side_word(text) or net_side or _voltage_side(c, threshold) or ("hv" if any(w in text for w in OPTO) else None)
-    return side, net
+    side = _side_word(text) or net_side or _voltage_side(c, threshold) or ("hv" if any(w in text for w in OPTO) else ("lv" if ref in iso_map else None))
+    return side, net or iso_map.get(ref)
 
 
 def _dist(hv, lv, scale):
@@ -74,9 +76,9 @@ def check_with_state(components, nets=None, params=None):
     scale = UNIT_MM.get(as_text(params.get("coord_unit", "mm")), 1.0); user_given = params.get("min_clearance_mm") is not None or bool(params.get("clearance_table_mm")); basis = "用户给定间距要求(未按IEC 60664认证)" if user_given else "UNSOLVED(缺封装爬电/开槽参数,来源=DEFAULT_TABLE)默认工程估算间距(未按IEC 60664认证)"
     if required is None: return [], [{"code": "HV_NO_REQUIREMENT", "reason": "间距要求无法解析(min_clearance_mm/clearance_table_mm/电压),隔离间距未签核(skipped非clean)"}]
 
-    net_map = _net_map(nets, threshold)
-    placed = [(side, net, c) for c in component_list(components) if number(c.get("x")) is not None
-              and number(c.get("y")) is not None for side, net in [_classify(c, params, net_map, threshold)] if side]
+    comps = component_list(components); net_map = _net_map(nets, threshold); iso_map = iso_lv_map(comps, nets, OPTO)
+    placed = [(side, net, c) for c in comps if number(c.get("x")) is not None
+              and number(c.get("y")) is not None for side, net in [_classify(c, params, net_map, threshold, iso_map)] if side]
     hv_side = [p for p in placed if p[0] == "hv"]; lv_side = [p for p in placed if p[0] == "lv"]; alerts = []
     if not user_given and hv_side and lv_side: alerts.append({"level": "warning", "code": "HV_CLEARANCE_UNSOLVED",
         "refdes": hv_side[0][2].get("refdes"), "net": hv_side[0][1] or "", "message": f"UNSOLVED:{hv_side[0][2].get('refdes')}缺封装爬电/开槽参数,已套用DEFAULT_TABLE默认工程估算{required:.2f}mm(非爬电距离、非电气间隙,未按IEC 60664认证),不能据此判定安规通过;请给clearance_table_mm/min_clearance_mm或按封装数据手册复核"})
