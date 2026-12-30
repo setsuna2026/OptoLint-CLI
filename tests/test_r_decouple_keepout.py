@@ -51,6 +51,15 @@ def test_decouple_power_cap_without_pin_still_info():
     assert [a["code"] for a in alerts] == ["DECOUPLE_NO_POWER_PIN"]
 
 
+def test_decouple_vbus_variants_power_signal_nets_not():
+    comps = [{"refdes": "U1", "x": 0, "y": 0}, {"refdes": "C1", "x": 30, "y": 0}]
+    pins = [{"refdes": "U1"}, {"refdes": "C1"}]
+    for net in ("VBUS", "VBUS_5V", "5V0", "VDD_3V3", "12V", "V3V3", "VSYS", "VUSB"):
+        assert [(a["code"], a["net"]) for a in decouple_check(comps, {net: pins, "GND": pins}, {})] == [("DECOUPLE_FAR", net)], net
+    for net in ("USB_DP", "USB_DM", "VBUS_DETECT", "VBUS_SENSE", "SDA", "ADC_IN"):
+        assert decouple_check(comps, {net: pins, "GND": pins}, {}) == [], net  # 信号网电容跳过不误报
+
+
 def test_keepout_good_outside_and_exempt():
     comps = [{"refdes": "R1", "x": 5, "y": 5}, {"refdes": "D1", "x": 15, "y": 15}]
     nets = [{"name": "SIG", "segments": [{"x1": 0, "y1": 0, "x2": 5, "y2": 5}]}]

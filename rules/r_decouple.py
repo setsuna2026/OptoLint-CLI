@@ -1,9 +1,9 @@
 """退耦电容距最近IC器件中心过远检出（坐标mm；显式power_pins/网表引脚坐标时为电源引脚距）。check(components,nets,params)->list[{level,code,refdes,net,message}]。
 电容=位号C开头（decouple_caps可指定）；nets={网名:[引脚]}或[{name,pins}]，引脚{refdes,x?,y?}/(refdes,pin)/"U1.3"；
-电源网匹配VCC/VDD/3V3/5V等（power_nets覆盖）；power_pins=[{refdes,x,y,net?}]直给优先；max_dist_mm默认5.0，为工程阈值（无标准出处）可配。
+电源网匹配VCC/VDD/VBUS/VUSB/VSYS及电压形5V0/12V/V3V3等（VBUS_DETECT类信号网不算，power_nets覆盖）；power_pins=[{refdes,x,y,net?}]直给优先；max_dist_mm默认5.0，为工程阈值（无标准出处）可配。
 只判接电源网的电容：已知所连网络且无一电源网者（反馈/耦合电容）跳过不报；decouple_caps明示者照判。"""
 import math, re; from rules._inputs import component_list, items, mapping, names, net_list, net_pins, number
-_POWER = re.compile(r"(VCC|VDD|AVDD|DVDD|VBAT|VIN|3V3|5V|1V8|\+)", re.I)
+_POWER = re.compile(r"(VCC|VDD|AVDD|DVDD|VBAT|VIN|3V3|5V|1V8|\+|(?<![A-Z0-9])(?:VBUS|VUSB|VSYS)(?:$|[_+\-/](?:\d|PWR|POWER|IN|OUT)|[0-9])|(?<![A-Z0-9])(?:\d+V\d*|V\d+V\d*)(?![A-Z0-9]))", re.I)
 
 
 def _power_pins(raw):
