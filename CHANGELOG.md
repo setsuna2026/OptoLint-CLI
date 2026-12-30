@@ -5,14 +5,15 @@
 及 skill/manifest.json 版本 0.2.0 对齐）：确定性核心与合成基准已跑通；
 真实嘉立创 EDA 桌面端 `.eprj3` 样本字段对齐仍在进行，尚未宣称真实工程兼容。
 下方 v0.1 为历史条目。
-现状（2026-12-31）：≥47 commit（截至 e2f2f93），478 passed。
+现状（2026-12-31）：≥47 commit（截至 e2f2f93），494 passed、1 skipped。
 
 ## 未发布 — v0.2（开发中，未打 tag；2026-12-31）
 
-现状统一口径：≥47 commit（截至 e2f2f93），`pytest tests/ -q` 478 passed（2026-12-31 实测）。
+现状统一口径：≥47 commit（截至 e2f2f93），`pytest tests/ -q` 494 passed、1 skipped（2026-12-31 实测）。
 
 ### 新增
 
+- WO-B49b：score 口径文档同步——自建双板现口径 opto_tia_demo score 85/warn（error 0、warning 3、triggered 3/skipped 4/clean 1，tia 解锁后口径）、normal_ldo_demo score 100 但 8/8 规则 skipped（skipped≠clean）；全仓 494 passed、1 skipped。
 - WO-B06a/B06b：8 条规则全上报 SKIP 三态（triggered/skipped/clean，coverage=reported），未签核显式 skipped 非 clean；bad_ratio>20% PARSE_DEGRADED 禁 pass（当时全量通过，数字见上方现状口径）。
 
 - WO-C01：HTML 导出接通，实测命令 `python3 cli/optolint.py lint samples/bad --html /tmp/optolint-bad.html`（EXIT=2 为有告警预期，报告 7947B、11 条告警全对应，二次导出字节一致）；`inspect-schema` 探针接通，坏行不崩。
