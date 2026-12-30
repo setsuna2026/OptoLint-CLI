@@ -1,0 +1,64 @@
+{"type": "DOCHEAD", "ticket": 1, "id": "0000000000000001"}||{"docType": "SCH_PAGE", "name": "mutant_pos_pd_dist", "synthetic": true}|
+{"type": "COMPONENT", "ticket": 2, "id": "0000000000000001"}||{"partId": "SYNTH-TIA-AMP.1", "x": 10, "y": 10, "rotation": 0}|
+{"type": "ATTR", "ticket": 3, "id": "00000000000003eb"}||{"parentId": "0000000000000001", "key": "Designator", "value": "U1"}|
+{"type": "ATTR", "ticket": 4, "id": "00000000000003ec"}||{"parentId": "0000000000000001", "key": "Manufacturer Part", "value": "SYNTH-TIA-AMP"}|
+{"type": "PAD_NET", "ticket": 5, "id": "00000000000007d5"}||{"componentId": "0000000000000001", "pinNumber": "IN-", "pinName": "IN-", "netName": "TIA_IN"}|
+{"type": "PAD_NET", "ticket": 6, "id": "00000000000007d6"}||{"componentId": "0000000000000001", "pinNumber": "IN+", "pinName": "IN+", "netName": "GND"}|
+{"type": "PAD_NET", "ticket": 7, "id": "00000000000007d7"}||{"componentId": "0000000000000001", "pinNumber": "OUT", "pinName": "OUT", "netName": "TIA_OUT"}|
+{"type": "PAD_NET", "ticket": 8, "id": "00000000000007d8"}||{"componentId": "0000000000000001", "pinNumber": "VCC", "pinName": "VCC", "netName": "VCC_3V3"}|
+{"type": "COMPONENT", "ticket": 9, "id": "0000000000000002"}||{"partId": "SYNTH-PHOTODIODE.1", "x": 12, "y": 30, "rotation": 0}|
+{"type": "ATTR", "ticket": 10, "id": "00000000000003f2"}||{"parentId": "0000000000000002", "key": "Designator", "value": "D1"}|
+{"type": "ATTR", "ticket": 11, "id": "00000000000003f3"}||{"parentId": "0000000000000002", "key": "Manufacturer Part", "value": "SYNTH-PHOTODIODE"}|
+{"type": "PAD_NET", "ticket": 12, "id": "00000000000007dc"}||{"componentId": "0000000000000002", "pinNumber": "A", "pinName": "A", "netName": "TIA_IN"}|
+{"type": "PAD_NET", "ticket": 13, "id": "00000000000007dd"}||{"componentId": "0000000000000002", "pinNumber": "K", "pinName": "K", "netName": "PD_BIAS"}|
+{"type": "COMPONENT", "ticket": 14, "id": "0000000000000003"}||{"partId": "100k.1", "x": 10, "y": 14, "rotation": 0}|
+{"type": "ATTR", "ticket": 15, "id": "00000000000003f7"}||{"parentId": "0000000000000003", "key": "Designator", "value": "R1"}|
+{"type": "ATTR", "ticket": 16, "id": "00000000000003f8"}||{"parentId": "0000000000000003", "key": "Manufacturer Part", "value": "100k"}|
+{"type": "ATTR", "ticket": 17, "id": "00000000000003f9"}||{"parentId": "0000000000000003", "key": "Value", "value": "100k"}|
+{"type": "PAD_NET", "ticket": 18, "id": "00000000000007e2"}||{"componentId": "0000000000000003", "pinNumber": "1", "pinName": "1", "netName": "TIA_IN"}|
+{"type": "PAD_NET", "ticket": 19, "id": "00000000000007e3"}||{"componentId": "0000000000000003", "pinNumber": "2", "pinName": "2", "netName": "TIA_OUT"}|
+{"type": "COMPONENT", "ticket": 20, "id": "0000000000000004"}||{"partId": "100nF.1", "x": 11, "y": 12, "rotation": 0}|
+{"type": "ATTR", "ticket": 21, "id": "00000000000003fd"}||{"parentId": "0000000000000004", "key": "Designator", "value": "C1"}|
+{"type": "ATTR", "ticket": 22, "id": "00000000000003fe"}||{"parentId": "0000000000000004", "key": "Manufacturer Part", "value": "100nF"}|
+{"type": "ATTR", "ticket": 23, "id": "00000000000003ff"}||{"parentId": "0000000000000004", "key": "Value", "value": "100nF"}|
+{"type": "PAD_NET", "ticket": 24, "id": "00000000000007e8"}||{"componentId": "0000000000000004", "pinNumber": "1", "pinName": "1", "netName": "VCC_3V3"}|
+{"type": "PAD_NET", "ticket": 25, "id": "00000000000007e9"}||{"componentId": "0000000000000004", "pinNumber": "2", "pinName": "2", "netName": "GND"}|
+{"type": "COMPONENT", "ticket": 26, "id": "0000000000000005"}||{"partId": "SYNTH-LED.1", "x": 30, "y": 10, "rotation": 0}|
+{"type": "ATTR", "ticket": 27, "id": "0000000000000403"}||{"parentId": "0000000000000005", "key": "Designator", "value": "LED1"}|
+{"type": "ATTR", "ticket": 28, "id": "0000000000000404"}||{"parentId": "0000000000000005", "key": "Manufacturer Part", "value": "SYNTH-LED"}|
+{"type": "ATTR", "ticket": 29, "id": "0000000000000405"}||{"parentId": "0000000000000005", "key": "Vf", "value": "2.0"}|
+{"type": "ATTR", "ticket": 30, "id": "0000000000000406"}||{"parentId": "0000000000000005", "key": "If_max", "value": "20mA"}|
+{"type": "PAD_NET", "ticket": 31, "id": "00000000000007ef"}||{"componentId": "0000000000000005", "pinNumber": "A", "pinName": "A", "netName": "LED_A"}|
+{"type": "PAD_NET", "ticket": 32, "id": "00000000000007f0"}||{"componentId": "0000000000000005", "pinNumber": "K", "pinName": "K", "netName": "GND"}|
+{"type": "COMPONENT", "ticket": 33, "id": "0000000000000006"}||{"partId": "330.1", "x": 30, "y": 14, "rotation": 0}|
+{"type": "ATTR", "ticket": 34, "id": "000000000000040a"}||{"parentId": "0000000000000006", "key": "Designator", "value": "R2"}|
+{"type": "ATTR", "ticket": 35, "id": "000000000000040b"}||{"parentId": "0000000000000006", "key": "Manufacturer Part", "value": "330"}|
+{"type": "ATTR", "ticket": 36, "id": "000000000000040c"}||{"parentId": "0000000000000006", "key": "Value", "value": "330"}|
+{"type": "PAD_NET", "ticket": 37, "id": "00000000000007f5"}||{"componentId": "0000000000000006", "pinNumber": "1", "pinName": "1", "netName": "VCC_5V"}|
+{"type": "PAD_NET", "ticket": 38, "id": "00000000000007f6"}||{"componentId": "0000000000000006", "pinNumber": "2", "pinName": "2", "netName": "LED_A"}|
+{"type": "COMPONENT", "ticket": 39, "id": "0000000000000007"}||{"partId": "0.1.1", "x": 40, "y": 10, "rotation": 0}|
+{"type": "ATTR", "ticket": 40, "id": "0000000000000410"}||{"parentId": "0000000000000007", "key": "Designator", "value": "RCS1"}|
+{"type": "ATTR", "ticket": 41, "id": "0000000000000411"}||{"parentId": "0000000000000007", "key": "Manufacturer Part", "value": "0.1"}|
+{"type": "ATTR", "ticket": 42, "id": "0000000000000412"}||{"parentId": "0000000000000007", "key": "Value", "value": "0.1"}|
+{"type": "ATTR", "ticket": 43, "id": "0000000000000413"}||{"parentId": "0000000000000007", "key": "Power", "value": "0.25W"}|
+{"type": "PAD_NET", "ticket": 44, "id": "00000000000007fc"}||{"componentId": "0000000000000007", "pinNumber": "1", "pinName": "1", "netName": "CS_P"}|
+{"type": "PAD_NET", "ticket": 45, "id": "00000000000007fd"}||{"componentId": "0000000000000007", "pinNumber": "2", "pinName": "2", "netName": "CS_N"}|
+{"type": "COMPONENT", "ticket": 46, "id": "0000000000000008"}||{"partId": "SYNTH-LED-DRIVER.1", "x": 42, "y": 10, "rotation": 0}|
+{"type": "ATTR", "ticket": 47, "id": "0000000000000417"}||{"parentId": "0000000000000008", "key": "Designator", "value": "U2"}|
+{"type": "ATTR", "ticket": 48, "id": "0000000000000418"}||{"parentId": "0000000000000008", "key": "Manufacturer Part", "value": "SYNTH-LED-DRIVER"}|
+{"type": "PAD_NET", "ticket": 49, "id": "0000000000000801"}||{"componentId": "0000000000000008", "pinNumber": "CS_P", "pinName": "CS_P", "netName": "CS_P"}|
+{"type": "PAD_NET", "ticket": 50, "id": "0000000000000802"}||{"componentId": "0000000000000008", "pinNumber": "CS_N", "pinName": "CS_N", "netName": "CS_N"}|
+{"type": "PAD_NET", "ticket": 51, "id": "0000000000000803"}||{"componentId": "0000000000000008", "pinNumber": "VCC", "pinName": "VCC", "netName": "VCC_3V3"}|
+{"type": "COMPONENT", "ticket": 52, "id": "0000000000000009"}||{"partId": "SYNTH-PC817.1", "x": 60, "y": 10, "rotation": 0}|
+{"type": "ATTR", "ticket": 53, "id": "000000000000041d"}||{"parentId": "0000000000000009", "key": "Designator", "value": "OP1"}|
+{"type": "ATTR", "ticket": 54, "id": "000000000000041e"}||{"parentId": "0000000000000009", "key": "Manufacturer Part", "value": "SYNTH-PC817"}|
+{"type": "PAD_NET", "ticket": 55, "id": "0000000000000807"}||{"componentId": "0000000000000009", "pinNumber": "1", "pinName": "1", "netName": "HV_IN"}|
+{"type": "PAD_NET", "ticket": 56, "id": "0000000000000808"}||{"componentId": "0000000000000009", "pinNumber": "2", "pinName": "2", "netName": "HV_GND"}|
+{"type": "COMPONENT", "ticket": 57, "id": "000000000000000a"}||{"partId": "10k.1", "x": 70, "y": 10, "rotation": 0}|
+{"type": "ATTR", "ticket": 58, "id": "0000000000000422"}||{"parentId": "000000000000000a", "key": "Designator", "value": "R3"}|
+{"type": "ATTR", "ticket": 59, "id": "0000000000000423"}||{"parentId": "000000000000000a", "key": "Manufacturer Part", "value": "10k"}|
+{"type": "ATTR", "ticket": 60, "id": "0000000000000424"}||{"parentId": "000000000000000a", "key": "Value", "value": "10k"}|
+{"type": "ATTR", "ticket": 61, "id": "0000000000000425"}||{"parentId": "000000000000000a", "key": "Side", "value": "lv"}|
+{"type": "PAD_NET", "ticket": 62, "id": "000000000000080e"}||{"componentId": "000000000000000a", "pinNumber": "1", "pinName": "1", "netName": "LV_SIG"}|
+{"type": "PAD_NET", "ticket": 63, "id": "000000000000080f"}||{"componentId": "000000000000000a", "pinNumber": "2", "pinName": "2", "netName": "GND"}|
+{"type": "NET", "ticket": 64, "id": "0000000000000bf8"}||{"netName": "TIA_IN", "length_mm": 2.0}|
