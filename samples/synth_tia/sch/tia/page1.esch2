@@ -8,4 +8,15 @@
 {"type":"COMPONENT","ticket":8,"id":"00000000000000c1"}||{"partId":"0603WAF1001T5E.1","x":200,"y":320,"rotation":0,"isMirror":false}|
 {"type":"ATTR","ticket":9,"id":"00000000000000c2"}||{"parentId":"00000000000000c1","key":"Designator","value":"R1"}|
 {"type":"ATTR","ticket":10,"id":"00000000000000c3"}||{"parentId":"00000000000000c1","key":"Value","value":"100k"}|
+{"type":"NET","ticket":11,"id":"00000000000000d1"}||{"netName":"TIA_IN"}|
+{"type":"NET","ticket":12,"id":"00000000000000d2"}||{"netName":"TIA_OUT"}|
+{"type":"PAD_NET","ticket":13,"id":"00000000000000e1"}||{"componentId":"00000000000000b1","pinNumber":"1","netName":"TIA_IN"}|
+{"type":"PAD_NET","ticket":14,"id":"00000000000000e2"}||{"componentId":"00000000000000a1","pinNumber":"2","netName":"TIA_IN"}|
+{"type":"PAD_NET","ticket":15,"id":"00000000000000e3"}||{"componentId":"00000000000000c1","pinNumber":"1","netName":"TIA_IN"}|
+{"type":"PAD_NET","ticket":16,"id":"00000000000000e4"}||{"componentId":"00000000000000a1","pinNumber":"6","netName":"TIA_OUT"}|
+{"type":"PAD_NET","ticket":17,"id":"00000000000000e5"}||{"componentId":"00000000000000c1","pinNumber":"2","netName":"TIA_OUT"}|
+{"type":"LINE","ticket":18,"id":"00000000000000f1"}||{"netName":"TIA_IN","layerId":1,"x1":300,"y1":200,"x2":100,"y2":200,"width":10}|
+{"type":"LINE","ticket":19,"id":"00000000000000f2"}||{"netName":"TIA_IN","layerId":1,"points":[[200,200],[200,320]],"width":10}|
+{"type":"LINE","ticket":20,"id":"00000000000000f3"}||{"netName":"TIA_OUT","layerId":1,"x1":100,"y1":200,"x2":200,"y2":320,"width":10}|
+{"type":"POLY","ticket":21,"id":"0000000000000011"}||{"netName":"GND","layerId":1,"points":[[0,0],[400,0],[400,400],[0,400]]}|
 THIS-LINE-IS-INTENTIONALLY-BROKEN
