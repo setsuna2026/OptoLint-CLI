@@ -21,8 +21,8 @@ def test_cli_retry_options_forwarded(fake_key, monkeypatch, retry_clock, tmp_pat
     monkeypatch.setattr(mm_runner, "http_transport", transport)
     assert mm.main(["--config", str(cfg), "--max-retries", "1", "--timeout", "0.25",
                     "--backoff-base", "8", "--backoff-cap", "2"]) == 0
-    assert transport.call_count == 6 and all(c.args[3] == 0.25 for c in transport.call_args_list)
-    assert retry_clock == ([1.5] * 3, [(1, 2)] * 3)
+    assert transport.call_count == 12 and all(c.args[3] == 0.25 for c in transport.call_args_list)
+    assert retry_clock == ([1.5] * 6, [(1, 2)] * 6)
     out = capsys.readouterr().out
     assert "429_SKIP=1" in out and "申报数 = 0" in out
     assert mm.main(["--max-retries", "-1"]) == 2

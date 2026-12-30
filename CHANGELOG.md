@@ -12,6 +12,7 @@
 ### 新增
 
 - WO-C01：HTML 导出接通，实测命令 `python3 cli/optolint.py lint samples/bad --html /tmp/optolint-bad.html`（EXIT=2 为有告警预期，报告 7947B、11 条告警全对应，二次导出字节一致）；`inspect-schema` 探针接通，坏行不崩。
+- WO-B03/B03b：多模型冻结集由 3 题扩至 6 题（新增 calc_noise/calc_led/lint_patch_optocoupler，原三题只读保留），6 题集 SHA256 `f04972e53921da0f15990f2b6a0c7adf52805a71a6fd305ab46018c2ae8b1e27` 锁定入仓；腾讯混元 hy4、NVIDIA Nemotron-3-Ultra、七牛 conatus-free、DeepSeek-V4.1-Flash 实跑均 6/6 PASS，计入 4 家，智谱/Gemma/MiMo 429 未测不计入。
 - WO-C02：多模型脚手架升级，429/超时指数退避+jitter、冻结 3 题集 SHA256 校验、PASS/FAIL/429_SKIP/NOT_TESTED 四状态严格区分，申报数=实测 PASS；智谱无 key 记 NOT_TESTED，未编造。
 - WO-L02：真实样本校验脚本 `scripts/validate_eprj3_sample.py`，核 `.eprj3` format:folder、esch2/epcb2 体积与 records、components/tracks，输出 REAL_SAMPLES_MANIFEST.json；空壳判 FAIL、完整结构判 PASS。
 

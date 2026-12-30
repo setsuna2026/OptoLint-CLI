@@ -8,13 +8,13 @@ def test_perfect_vendor_all_pass_key_not_leaked(fake_key):
     rows = mm.run_matrix([VENDOR], transport=transport)
     row = rows[0]
     md = mm.render_markdown(rows)
-    assert transport.call_count == 3
-    assert [call.args[2] for call in transport.call_args_list] == [fake_key] * 3
+    assert transport.call_count == 6
+    assert [call.args[2] for call in transport.call_args_list] == [fake_key] * 6
     assert fake_key not in md
     assert row["status"] == "PASS" and row["frozen_sha256"] == BASELINE_SHA256
     assert all(c["schema_ok"] and not c["drift"] and c["seconds"] is not None
                and c["attempts"] == 1 for c in row["cells"].values())
-    assert "3/3" in md and md.count("✅") == 3 and "申报数 = 1" in md
+    assert "6/6" in md and md.count("✅") == 6 and "申报数 = 1" in md
 
 def test_drift_and_schema_fail_recorded(fake_key, retry_clock):
     bad = dict(PERFECT, calc_link='{"tool":"calc","section":"link","params":{"tx_power_mw":5,"distance_km":500,"coupling_loss_db":6,"transmission_loss_db_per_km":0.5,"responsivity_a_per_w":0.45,"extra":1}}',
@@ -25,15 +25,15 @@ def test_drift_and_schema_fail_recorded(fake_key, retry_clock):
     assert set(cells["calc_link"]["drift"]) == {"distance_km", "+extra"}
     assert not cells["lint_project"]["schema_ok"] and cells["lint_project"]["error"] == "no_json_found"
     assert rows[0]["status"] == "FAIL"
-    assert "1/3" in mm.render_markdown(rows) and "申报数 = 0" in mm.render_markdown(rows)
+    assert "4/6" in mm.render_markdown(rows) and "申报数 = 0" in mm.render_markdown(rows)
     assert retry_clock == ([], [])  # 参数漂移、schema 失败不重试。
 
 @pytest.mark.parametrize("failed_case", list(PERFECT))
-def test_two_of_three_is_fail(fake_key, failed_case):
+def test_five_of_six_is_fail(fake_key, failed_case):
     responses = dict(PERFECT, **{failed_case: "invalid"})
     rows = mm.run_matrix([VENDOR], transport=lambda v, c, k, t: responses[c["id"]])
     assert rows[0]["status"] == "FAIL"
-    assert "2/3" in mm.render_markdown(rows) and "申报数 = 0" in mm.render_markdown(rows)
+    assert "5/6" in mm.render_markdown(rows) and "申报数 = 0" in mm.render_markdown(rows)
 
 @pytest.mark.parametrize("case_index", [0, 1])
 def test_wrong_calc_section_cannot_pass(case_index):

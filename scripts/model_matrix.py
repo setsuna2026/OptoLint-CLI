@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""三题冻结集多模型评测；key 仅从显式配置的环境变量读取。
+"""六题冻结集多模型评测；key 仅从显式配置的环境变量读取。
 
 仅 429 和超时按请求重试，使用有上限的指数退避与 jitter。
 无 key、配置不完整或 --dry-run 均记 NOT_TESTED，不计入申报数。
@@ -23,7 +23,7 @@ from mm_runner import run_matrix  # noqa: E402,F401
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="model_matrix", description="三题冻结集多模型评测（无 key 记 NOT_TESTED）")
+    parser = argparse.ArgumentParser(prog="model_matrix", description="六题冻结集多模型评测（无 key 记 NOT_TESTED）")
     parser.add_argument("--config", help="厂商配置 JSON，省略则输出空矩阵")
     parser.add_argument("--out", help="Markdown 输出文件，省略则打印 stdout")
     parser.add_argument("--dry-run", action="store_true", help="全部记 NOT_TESTED，不发请求")

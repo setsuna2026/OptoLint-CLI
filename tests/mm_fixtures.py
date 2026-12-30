@@ -21,8 +21,11 @@ PERFECT = {
     "calc_tia": '{"tool":"calc","section":"tia","params":{"cin_f":2e-11,"gbw_hz":10000000,"rf_ohm":100000}}',
     "calc_link": '{"tool":"calc","section":"link","params":{"tx_power_mw":5,"distance_km":0.5,"coupling_loss_db":6,"transmission_loss_db_per_km":0.5,"responsivity_a_per_w":0.45}}',
     "lint_project": '{"tool":"lint","path":"samples/bad","expect_status":"fail"}',
+    "calc_noise": '{"tool":"calc","section":"noise","params":{"rf_ohm":1000000,"bandwidth_hz":100,"i_signal_a":1e-08,"i_dark_a":1e-09}}',
+    "calc_led": '{"tool":"calc","section":"led","params":{"supply_v":5,"led_count":2,"vf_v":1.8,"target_current_a":0.02,"resistor_rating_w":0.25}}',
+    "lint_patch_optocoupler": '{"tool":"lint","path":"samples/case_optocoupler","expect_status":"fail","patch":true}',
 }
-BASELINE_SHA256 = "43a25ce046b325e03a2448c3170124fdf736796a39a011a1005b28a7c09f0c0e"
+BASELINE_SHA256 = "f04972e53921da0f15990f2b6a0c7adf52805a71a6fd305ab46018c2ae8b1e27"
 
 
 @pytest.fixture(autouse=True)

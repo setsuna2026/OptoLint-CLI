@@ -40,11 +40,11 @@ def render_markdown(rows):
         )
     if not rows:
         lines.append("| （未配置厂商） | — | not-tested | NOT_TESTED | "
-                     + "NOT_TESTED | " * len(mm_cases.CASES) + "0/3 | missing_config: 未配置厂商 |")
+                     + "NOT_TESTED | " * len(mm_cases.CASES) + "0/6 | missing_config: 未配置厂商 |")
     live = sum(row["mode"] == "live" for row in rows)
     lines += [
         "", f"实测厂商 {live}/{len(rows)}; " + "; ".join(f"{s}={counts[s]}" for s in STATUSES),
-        f"申报数 = {counts['PASS']}（实测 PASS 家数；同 3 题全部通过才 PASS；429_SKIP 与 NOT_TESTED 不计入）",
+        f"申报数 = {counts['PASS']}（实测 PASS 家数；同 6 题全部通过才 PASS；429_SKIP 与 NOT_TESTED 不计入）",
     ]
     return "\n".join(lines) + "\n"
 

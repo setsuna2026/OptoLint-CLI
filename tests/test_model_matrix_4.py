@@ -8,10 +8,10 @@ from mm_fixtures import fake_key, no_real_requests, retry_clock  # noqa: F401
 def test_timeout_exhausted_is_fail(fake_key, retry_clock, error):
     transport = Mock(side_effect=error)
     rows = mm.run_matrix([VENDOR], transport=transport, max_retries=2)
-    assert transport.call_count == 9 and rows[0]["status"] == "FAIL"
+    assert transport.call_count == 18 and rows[0]["status"] == "FAIL"
     assert all(c["status"] == "FAIL" and c["error"] == "TimeoutError" and c["attempts"] == 3
                for c in rows[0]["cells"].values())
-    assert retry_clock[0] == [0.75, 1.5] * 3
+    assert retry_clock[0] == [0.75, 1.5] * 6
     assert "申报数 = 0" in mm.render_markdown(rows)
 
 @pytest.mark.parametrize("error", [http_error(401), http_error(500), urllib.error.URLError("dns"),
@@ -19,14 +19,14 @@ def test_timeout_exhausted_is_fail(fake_key, retry_clock, error):
 def test_other_errors_fail_without_retry_or_secret_leak(fake_key, retry_clock, error):
     transport = Mock(side_effect=error)
     rows = mm.run_matrix([VENDOR], transport=transport)
-    assert rows[0]["status"] == "FAIL" and transport.call_count == 3
+    assert rows[0]["status"] == "FAIL" and transport.call_count == 6
     assert retry_clock == ([], [])
     assert fake_key not in mm.render_markdown(rows)
 
 def test_zero_retries_means_single_attempt(fake_key, retry_clock):
     transport = Mock(side_effect=http_error(429))
     rows = mm.run_matrix([VENDOR], transport=transport, max_retries=0)
-    assert rows[0]["status"] == "429_SKIP" and transport.call_count == 3
+    assert rows[0]["status"] == "429_SKIP" and transport.call_count == 6
     assert retry_clock == ([], [])
 
 @pytest.mark.parametrize("last_error, expected", [(http_error(429), "429_SKIP"), (TimeoutError(), "FAIL")])

@@ -9,7 +9,7 @@
 >
 > **诚实口径（2026-12-31）**：确定性核心（物理四核、8 条签核规则、CLI `lint` 签核）已在合成样本、双自建真实格式板 [REAL_ENGINE_SELF_BUILT]（官方 EasyEDA Pro 引擎建板）与 5 块第三方公开真板盲测下验证（5 板 lint 均不崩溃、确定误报清零），全仓 438 passed, 1 xfailed、32 commit（2026-12-31 实测）；自建板不算第三方复杂真板盲测、盲测板无金标误报率仍待核，不外推合成结果。
 
-OptoLint-CLI 面向光电前端电路（光电二极管 + 跨阻放大器 TIA、LED/激光恒流驱动、光耦隔离等），做两件事：**确定性物理计算**（链路预算、TIA 参数与噪声、LED 功耗）和 **.eprj3 工程直读签核**（8 条光电专属规则）。主路径零大模型依赖、零第三方依赖，结果可离线一键复跑；大模型只在加分层作为外部调用方验证：截至 2026-12-31 实测计入 4 家（腾讯混元 hy4、NVIDIA Nemotron-3-Ultra、七牛 conatus-free、DeepSeek-V4.1-Flash 均冻结 3 题 3/3），智谱/Gemma/MiMo 429 未测不计入，其余厂商未实测、不申报。未实现的功能均明确标注「规划中」。
+OptoLint-CLI 面向光电前端电路（光电二极管 + 跨阻放大器 TIA、LED/激光恒流驱动、光耦隔离等），做两件事：**确定性物理计算**（链路预算、TIA 参数与噪声、LED 功耗）和 **.eprj3 工程直读签核**（8 条光电专属规则）。主路径零大模型依赖、零第三方依赖，结果可离线一键复跑；大模型只在加分层作为外部调用方验证：截至 2026-12-31 实测计入 4 家（腾讯混元 hy4、NVIDIA Nemotron-3-Ultra、七牛 conatus-free、DeepSeek-V4.1-Flash 均冻结 6 题 6/6），智谱/Gemma/MiMo 429 未测不计入，其余厂商未实测、不申报。未实现的功能均明确标注「规划中」。
 
 ## 定位与差异化
 
@@ -62,7 +62,7 @@ OptoLint-CLI 面向光电前端电路（光电二极管 + 跨阻放大器 TIA、
 | 核心层 | CLI 计算：Cin=10pF、GBW=100MHz、增益 10kΩ 的 TIA | `cli/optolint.py` | 见下方 calc 示例 | Rf=10000Ω、Cf=1.777pF、f-3dB=11.62MHz、相位裕度 65.5°，EXIT=0 |
 | 核心层 | .eprj3 合成样本解析（真实样本核对规划中） | `parser/eprj3_loader.py`、`samples/synth_tia/` | `python3 parser/eprj3_loader.py samples/synth_tia` | 输出 U1/D1/R1 位号型号坐标，坏行计数 1 |
 | 冲刺层 | Skill/CLI-JSON 接口、SVG 高亮、HTML 报告 | `skill/`、`report/` | `python3 cli/optolint.py lint samples/bad --html /tmp/optolint-bad.html` | 已接通，EXIT=2（预期）、HTML 7947B（2026-12-31 实测）；3 套真实案例与演示视频未完成，规划中 |
-| 加分层 | 多模型工具调用兼容矩阵（目标 ≥4 家） | `scripts/model_matrix.py` | 冻结 3 题集逐家实测 | 计入 4 家（混元 hy4、NVIDIA Nemotron-3-Ultra、七牛 conatus-free、DeepSeek-V4.1-Flash 均冻结 3 题 3/3）；智谱 429 未测不计入；其余未实测（2026-12-31） |
+| 加分层 | 多模型工具调用兼容矩阵（目标 ≥4 家） | `scripts/model_matrix.py` | 冻结 6 题集逐家实测 | 计入 4 家（混元 hy4、NVIDIA Nemotron-3-Ultra、七牛 conatus-free、DeepSeek-V4.1-Flash 均冻结 6 题 6/6）；智谱 429 未测不计入；其余未实测（2026-12-31） |
 
 ## 安装与运行
 

@@ -30,7 +30,7 @@ def test_unconfigured_vendor_not_tested(fake_key, field, value):
     rows = mm.run_matrix([dict(VENDOR, **{field: value})], transport=transport)
     assert rows[0]["status"] == "NOT_TESTED"
     assert "missing_config" in rows[0]["reason"] and field in rows[0]["reason"]
-    assert len(rows[0]["cells"]) == 3
+    assert len(rows[0]["cells"]) == 6
     transport.assert_not_called()
 
 def test_dry_run_with_key_is_not_tested(fake_key):

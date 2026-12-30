@@ -33,7 +33,7 @@ def test_summary_four_statuses_declared_count_equals_pass_count(fake_key, monkey
     rows[1]["status"] = "PASS"
     assert "申报数 = 2" in mm.render_markdown(rows)
 
-def test_frozen_sha256_matches_locked_original_three_cases():
+def test_frozen_sha256_matches_locked_frozen_six_cases():
     assert [c["id"] for c in mm.CASES] == list(PERFECT)
     payload = json.dumps(mm.CASES, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     assert hashlib.sha256(payload.encode("utf-8")).hexdigest() == BASELINE_SHA256
