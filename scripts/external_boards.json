@@ -1,0 +1,105 @@
+{
+ "note": "外部真板基准板单:前8板docs/真实样本清单.md §6引用归档,后2板本地盲测池上游【缺口】;第三方文件不入仓",
+ "boards": [
+  {
+   "id": "easyeda-example",
+   "name": "easyeda官方example",
+   "category": "通用示例",
+   "repo": "https://github.com/easyeda/easyeda-pro-eprj3-format.git",
+   "commit": "211ebee8cb269a7c7b05950e4f9f1d443b293859",
+   "subpath": "example/eprj3-example",
+   "local_clone": "data/third_party_full/easyeda-pro-eprj3-format",
+   "manifest_heading": "easyeda官方example"
+  },
+  {
+   "id": "led555",
+   "name": "555呼吸灯板",
+   "category": "LED/光电",
+   "repo": "https://github.com/linxi27667/agent-eda-flow.git",
+   "commit": "ac3237047f7317be17917a2f891dc0bb7c2b36d5",
+   "subpath": "examples/case1-555-typec-breath-led/board_eprj3",
+   "local_clone": "data/third_party_full/agent-eda-flow",
+   "manifest_heading": "555呼吸灯板"
+  },
+  {
+   "id": "esp32c3-usbc",
+   "name": "ESP32-C3 USB-C 4层板",
+   "category": "通用MCU",
+   "repo": "https://github.com/47-tang/eprj3-audit.git",
+   "commit": "fd965f29ab1992319c0fd0b629f7a67ba4998869",
+   "subpath": "examples/case1_esp32_usbc_4layer",
+   "local_clone": "data/third_party_full/eprj3-audit",
+   "manifest_heading": "ESP32-C3 USB-C 4层板"
+  },
+  {
+   "id": "Q1-envmon",
+   "name": "Q1 EnvMon-v3",
+   "category": "环境监测",
+   "repo": "https://github.com/WXFffff666/envmon.git",
+   "commit": "ccb7ccaa8c1e30a428f1ec6712163128324ae328",
+   "subpath": "eda/EnvMon-v3",
+   "local_clone": "data/gold/Q1",
+   "manifest_heading": "Q1 EnvMon-v3"
+  },
+  {
+   "id": "Q2-epd",
+   "name": "Q2 esp32s3-color-epd",
+   "category": "显示/光电",
+   "repo": "https://github.com/lnxlnxlnx/esp32s3-color-epd.git",
+   "commit": "752086f362a029e8e71ce715f02c0eec874e62a9",
+   "subpath": ".",
+   "local_clone": "data/gold/Q2",
+   "manifest_heading": "Q2 esp32s3-color-epd"
+  },
+  {
+   "id": "Q3-gps",
+   "name": "Q3 nRF52840 GPS tracker",
+   "category": "通用MCU",
+   "repo": "https://github.com/Enter-tainer/gps_tracker.git",
+   "commit": "34b56e6dfc0046b607a4a589c54df80d8f570240",
+   "subpath": "hardware/pcb/nrf52840 gps tracker",
+   "local_clone": "data/gold/Q3",
+   "manifest_heading": "Q3 nRF52840 GPS tracker"
+  },
+  {
+   "id": "Q4-openemg",
+   "name": "Q4 OpenEMG-MAIN-V1.0B",
+   "category": "模拟前端",
+   "repo": "https://github.com/makoshan/OpenEMG.git",
+   "commit": "ac3a4a088102b794021170175038ea88257a282c",
+   "subpath": "hardware/main-v1.0b/OpenEMG-MAIN-V1.0B",
+   "local_clone": "data/gold/Q4",
+   "manifest_heading": "Q4 OpenEMG-MAIN-V1.0B"
+  },
+  {
+   "id": "Q5-led",
+   "name": "Q5 LED-Board",
+   "category": "LED/光电",
+   "repo": "https://github.com/Aye10032/github-history-3d.git",
+   "commit": "826759103c1a607c82307c167ed92c7dbb8f31aa",
+   "subpath": "hardware/LED-Board",
+   "local_clone": "data/gold/Q5",
+   "manifest_heading": "Q5 LED-Board"
+  },
+  {
+   "id": "R2-optochess",
+   "name": "R2 optochess-v2(盲测池)",
+   "category": "盲测池类别未核",
+   "repo": null,
+   "commit": null,
+   "subpath": "hardware/optochess-v2-r12",
+   "local_clone": "data/blind4/R2",
+   "manifest_heading": null
+  },
+  {
+   "id": "S1-mccd",
+   "name": "S1 MCCD board(盲测池)",
+   "category": "盲测池类别未核",
+   "repo": null,
+   "commit": null,
+   "subpath": "board",
+   "local_clone": "data/blind5/S1",
+   "manifest_heading": null
+  }
+ ]
+}
