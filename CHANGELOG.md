@@ -5,17 +5,19 @@
 及 skill/manifest.json 版本 0.2.0 对齐）：确定性核心与合成基准已跑通；
 真实嘉立创 EDA 桌面端 `.eprj3` 样本字段对齐仍在进行，尚未宣称真实工程兼容。
 下方 v0.1 为历史条目。
-现状（2026-12-31）：≥73 commit（截至 b28cc82），542 passed、1 skipped。
+现状（2026-12-31）：≥75 commit（截至 855419b），547 passed、1 skipped。
 
 ## 未发布 — v0.2 后续（tag `v0.2` 已钉 af97549；2026-12-31）
 
-现状统一口径：≥73 commit（截至 b28cc82），`pytest tests/ -q` 542 passed、1 skipped（2026-12-31 实测）。
+现状统一口径：≥75 commit（截至 855419b），`pytest tests/ -q` 547 passed、1 skipped（2026-12-31 实测）。
 
 ### 新增
 
-- WO-B17b/B18b/B19：TIA 电源模块误分类排除（显式 skip）+ guard 光敏分压排除、HV 无高压域不报（hv 只认独立词元）+ CS 恒流证据逐器件匹配；FP 全集口径：金标 TP7/FP0、Q6–Q8 修复后 TP3/FP0/不可判 1、备选 4 板 TP7/FP1=12.5%（残留未清）、R1–R5 修复前 35.7%→修复后 TP9/FP0、备选 6 板修复前 16.7%→修复后 TP10/FP0；修复后均为样本内小样本，不外推 FP≤15% 已普遍证；全仓 542 passed、1 skipped。
+- WO-B71/B75：备选 4 板残留 FP（KeyBoard C35，轨电容锚点归属错）已修复——单颗 bulk 在阈内已服务且候选距锚>2 倍阈值时抑制记 `DECOUPLE_REDUNDANT_SUPPRESSED` skipped（skipped≠clean，单 bulk 无高频去耦覆盖缺口仍在）；FP 五集现口径：金标样本内 TP7/FP0、Q6–Q8 修复后 TP3/FP0/不可判 1、备选 4 板修复后样本内 TP7/FP0（初测 TP7/FP1=12.5%、分母 8）、R1–R5 修复后 TP9/FP0、备选 6 板修复后 TP10/FP0；修复后均为调参后样本内小样本，不外推、不宣称 FP≤15% 已证；全仓 547 passed、1 skipped（2026-12-31 实测）。
 
-- WO-B13b/B14b：DECOUPLE 锚点归属修复（U 位号误标被动器件不作 IC 锚、电容组只报最近、已服务冗余抑制显式 skip）+ FP 三集口径入 README：金标样本内 TP7/FP0、Q6–Q8 修复前 66.7%→修复后 TP3/FP0/不可判 1、备选 4 板样本外 TP7/FP1=12.5%（分母 8 条，小样本不外推）；全仓 542 passed、1 skipped。
+- WO-B17b/B18b/B19：TIA 电源模块误分类排除（显式 skip）+ guard 光敏分压排除、HV 无高压域不报（hv 只认独立词元）+ CS 恒流证据逐器件匹配；FP 全集口径：金标 TP7/FP0、Q6–Q8 修复后 TP3/FP0/不可判 1、备选 4 板 TP7/FP1=12.5%（当时残留未清，后由 WO-B71 修复，见上）、R1–R5 修复前 35.7%→修复后 TP9/FP0、备选 6 板修复前 16.7%→修复后 TP10/FP0；修复后均为样本内小样本，不外推 FP≤15% 已普遍证；全仓当时 542 个通过、1 跳过。
+
+- WO-B13b/B14b：DECOUPLE 锚点归属修复（U 位号误标被动器件不作 IC 锚、电容组只报最近、已服务冗余抑制显式 skip）+ FP 三集口径入 README：金标样本内 TP7/FP0、Q6–Q8 修复前 66.7%→修复后 TP3/FP0/不可判 1、备选 4 板样本外 TP7/FP1=12.5%（分母 8 条，小样本不外推）；全仓当时 542 个通过、1 跳过。
 
 - WO-B58：hv 隔离域低压侧推断修复——eprj3 无 side 属性时，全脚在光耦输出侧网域（COL/EM 脚网）或 ISO 类网名（`GND_ISO`/`VCC_ISO`/`ISO_OUT`）内的非光耦元件判低压侧，跨域元件（如同时接 VCC_3V3/GND 与 ISO_OUT 的连接器 J1）不判侧、光耦本身不入低压侧、无高压对象仍 skipped；间距仍中心距近似、缺封装参数仍 `HV_CLEARANCE_UNSOLVED`，不靠推断变绿。opto_tia_demo[REAL_ENGINE_SELF_BUILT] R4 判低压侧，`r_hv_clearance` 由 skipped（高压侧1/低压侧0）转 triggered（仅 UNSOLVED warning，中心距约 10.93mm>5mm 无间距 error），整板 score 85→80、warning 4、triggered 4/skipped 3/clean 1；合成回归 5 例（间距不足仍报/正常隔离不误报/无高压对象仍 skip/输出网无 ISO 名靠两侧推断/真板判定），全仓当时 509 个通过、1 跳过。
 
