@@ -28,19 +28,22 @@ def select_far(cand_far, entries, max_d):
 
     服务按(网,器件)计(同器件多电源脚同轨):bulk候选被阈内任一电容服务且
     同网另有bulk电容时属冗余轨电容(唯一bulk远置仍报);非bulk候选须近端
-    非bulk电容服务,或锚点已有≥2颗bulk在max_dist内(输入电容组)才算冗余
-    ——单颗远bulk不替代100nF去耦。同锚点电容组只报最近一颗。"""
-    def served(ref, lim, bulk, p):
+    非bulk服务,或锚点已有≥2颗bulk在max_dist内(输入电容组)才算冗余
+    ——单颗bulk不替代边际超阈的最近100nF。例外(WO-B71):单颗bulk已在
+    max_dist内且候选距锚>2倍阈值(error界)时,候选远离所有锚点属轨电容
+    归属错,不报;bulk仅在放宽阈内(>max_dist)或候选边际超阈仍报。组只报最近。"""
+    def served(d, ref, lim, bulk, p):
         same = [e for e in entries if e[4][0] == p[0] and e[4][1] == p[1]]
         if bulk:
             other_bulk = any(e[3] and e[1] != ref and e[4][0] == p[0] for e in entries)
             return other_bulk and any(e[0] <= lim for e in same)
+        near_bulk = {e[1] for e in same if e[3] and e[0] <= max_d}
         return (any(not e[3] and e[0] <= max_d for e in same)
-                or len({e[1] for e in same if e[3] and e[0] <= max_d}) >= 2)
+                or len(near_bulk) >= 2 or (bool(near_bulk) and d > 2 * lim))
     best = {}
     for d, ref, lim, bulk, p in cand_far:
         key = (p[0], p[1], round(p[2], 3), round(p[3], 3))
-        if not served(ref, lim, bulk, p) and (key not in best or d < best[key][0]):
+        if not served(d, ref, lim, bulk, p) and (key not in best or d < best[key][0]):
             best[key] = (d, ref, lim, bulk, p)
     reported = {ref: (d, lim, bulk, p) for d, ref, lim, bulk, p in best.values()}
     redundant = sorted({ref for _, ref, _, _, _ in cand_far if ref not in reported})
