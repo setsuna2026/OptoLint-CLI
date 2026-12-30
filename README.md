@@ -35,6 +35,13 @@ OptoLint-CLI 面向光电前端电路（光电二极管 + 跨阻放大器 TIA、
 
 规划中：真实 .eprj3 样本核对字段名、good/bad/mutant 三套基准工程、SVG 故障坐标高亮图、easyeda-cli-skill 接口封装、多模型工具调用兼容矩阵、演示视频。
 
+## 演示素材（合成样本）
+
+对合成故障样本 `samples/bad`（11 元件，签核结果 fail、score 0、error 7 / warning 4）生成的演示素材：
+
+- [SVG 故障高亮图](docs/demo/bad.svg)：故障坐标标红/标橙，复现命令 `python3 cli/optolint.py lint samples/bad --svg docs/demo/bad.svg`（lint 判定 fail 时 EXIT=2 属预期）。
+- [HTML 签核报告](docs/demo/bad.html)：单文件离线报告，内嵌 SVG 与全部 11 条告警明细，浏览器直接打开即可。
+
 ## 三层立项目标验收表（实测）
 
 | 层级 | 目标 | 路径 | 复现命令 | 实测结果 |
