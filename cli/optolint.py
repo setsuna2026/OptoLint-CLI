@@ -4,7 +4,7 @@ import argparse, json, math, sys
 from dataclasses import asdict, is_dataclass; from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from core.link_budget import link_budget; from core.tia_calc import design_tia  # noqa: E402
-from cli.project_load import load_project; from core.tia_noise import tia_noise; from lint.runner import run_lint  # noqa: E402
+from cli.project_load import load_project; from core.tia_noise import tia_noise; from lint.runner import run_normalized  # noqa: E402
 from report.patch import write_patch; from report.svg_overlay import render_svg  # noqa: E402
 SECTIONS = {"link": link_budget, "tia": design_tia, "noise": tia_noise}; STATUS_EXIT = {"pass": 0, "warn": 1, "fail": 2}
 def emit(payload, code): print(json.dumps(payload, ensure_ascii=False)); return code
@@ -28,8 +28,9 @@ def run_calc(source):
     return emit({"ok": True, "result": result}, 0)
 def run_lint_cmd(path, rules_dir=None, svg=None, patch=None, params=None):
     try:
-        project = load_project(path, params); report = run_lint(project, rules_dir=rules_dir)
-        comps = project if isinstance(project, list) else project.get("components") or []
+        project = load_project(path, params)
+        report = run_normalized(project, rules_dir=rules_dir)
+        comps = project["components"]
         if svg: Path(svg).write_text(render_svg(comps, report["warnings"]), encoding="utf-8")
         if patch: write_patch(report["warnings"], comps, patch, project=str(path))
     except (OSError, ValueError, TypeError) as exc:

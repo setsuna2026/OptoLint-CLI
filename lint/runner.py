@@ -1,8 +1,14 @@
 """动态加载 rules/r_*.py 的 check(project)/(components,nets,params)，汇总为 report.json 结构；单规则崩溃只记 error 不拖垮全场。"""
-import importlib.util, inspect, json, re, sys
+import importlib.util, inspect, json, sys
 from datetime import datetime, timezone
 from pathlib import Path
-DEFAULT_RULES = Path(__file__).resolve().parents[1] / "rules"; CODE_RE = re.compile(r"^[A-Z][A-Z0-9_]{2,31}$"); REFDES_RE = re.compile(r"^[A-Za-z]{1,4}[0-9]{1,5}$")
+ROOT = Path(__file__).resolve().parents[1]
+if not __package__:  # 兼容直接执行本文件和从 lint 目录导入 runner
+    sys.path.insert(0, str(ROOT))
+from lint.normalize import normalize_project, normalize_warning
+
+DEFAULT_RULES = ROOT / "rules"
+
 def _load(rules_dir):
     out = []
     for path in sorted(Path(rules_dir).glob("r_*.py")):
@@ -13,33 +19,27 @@ def _load(rules_dir):
             out.append((path.stem, mod.check, None))
         except Exception as e: out.append((path.stem, None, f"{type(e).__name__}: {e}"))  # 加载失败隔离
     return out
-def _norm(raw, rule):
-    raw = raw if isinstance(raw, dict) else {"message": str(raw)}
-    code = str(raw.get("code") or rule.upper())
-    w = {"level": raw.get("level") if raw.get("level") in ("info", "warning", "error") else "warning",
-         "code": code if CODE_RE.match(code) else "RULE_WARNING",
-         "message": str(raw.get("message") or f"{rule} 告警")[:2000]}
-    if isinstance(raw.get("refdes"), str) and REFDES_RE.match(raw["refdes"]): w["refdes"] = raw["refdes"]
-    if isinstance(raw.get("net"), str) and raw["net"]: w["net"] = raw["net"][:128]
-    if isinstance((pos := raw.get("position")), dict) and all(isinstance(pos.get(k), (int, float)) for k in ("x_mm", "y_mm")):
-        w["position"] = {"x_mm": pos["x_mm"], "y_mm": pos["y_mm"], **({"layer": pos["layer"]} if pos.get("layer") in ("top", "bottom", "inner") else {})}
-    return w
+
 def _call(check, project):
-    """按规则签名喂参：check(project)/(components,nets,params) 或 check(components, nets, params)。"""
-    pool = {"project": project, "components": project.get("components") or [], "nets": project.get("nets") or [],
-            "params": project.get("params") or project.get("spec") or {}}
+    """两种签名共享同一份规范化工程。"""
+    pool = {k: project[k] for k in ("components", "nets", "params")}
     pool["spec"] = pool["parameters"] = pool["params"]
     names = [n for n, q in inspect.signature(check).parameters.items() if q.POSITIONAL_ONLY <= q.kind <= q.POSITIONAL_OR_KEYWORD]
     return check(*[pool.get(n, project) for n in names]) if names else check()
+
 def run_lint(project, rules_dir=None, parameters=None):
-    if isinstance(project, list): project = {"components": project}
+    return run_normalized(normalize_project(project), rules_dir, parameters)
+
+
+def run_normalized(project, rules_dir=None, parameters=None):
+    """供已规范化的 CLI 工程复用，确保规则、SVG 和修正建议使用相同坐标。"""
     warnings, suggestions, rules = [], [], _load(rules_dir or DEFAULT_RULES)
     for name, check, err in rules:
         try:
             if err: raise RuntimeError(f"规则加载失败 {err}")
             found = _call(check, project) or []
-            for raw in [found] if isinstance(found, dict) else found:
-                warnings.append(_norm(raw, name))
+            for raw in [found] if isinstance(found, (dict, str)) else found:
+                warnings.append(normalize_warning(raw, name))
                 if isinstance(raw, dict) and (raw.get("suggestion") or raw.get("action")):
                     s = {"priority": "high" if warnings[-1]["level"] == "error" else "medium",
                          "action": str(raw.get("suggestion") or raw["action"])[:2000]}
@@ -53,7 +53,7 @@ def run_lint(project, rules_dir=None, parameters=None):
                            "score": max(0, 100 - 20 * n["error"] - 5 * n["warning"] - n["info"]),
                            "summary": f"共跑 {len(rules)} 条规则：error {n['error']}、warning {n['warning']}、info {n['info']}。"},
             "parameters": parameters or [{"name": "rules_loaded", "value": len(rules), "unit": "count", "status": "ok"},
-                {"name": "components", "value": len(project.get("components") or []), "unit": "count", "status": "ok"}],
+                {"name": "components", "value": len(project["components"]), "unit": "count", "status": "ok"}],
             "warnings": warnings, "suggestions": suggestions}
 if __name__ == "__main__":  # 用法: runner.py project.json [rules_dir]
     print(json.dumps(run_lint(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")),
