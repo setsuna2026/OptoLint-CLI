@@ -46,7 +46,7 @@ def test_p0_4_unsolved_without_package_data():
 
 def test_p0_5_multimodel_single_count():  # 多模型口径
     blob = "\n".join(text(p) for p in DOCS)
-    assert "计入 1 家" in blob and "实测 0 家" not in blob and "429" in blob
+    assert "计入 4 家" in blob and "实测 0 家" not in blob and "429" in blob
 
 def test_p0_6_numbers_consistent_no_stale():  # 数字打架
     nums = {n for p in DOCS for n in re.findall(r"(\d+) passed", text(p))}
