@@ -44,6 +44,15 @@ def test_load_vendors_both_formats_and_main_out(tmp_path, monkeypatch):
     assert mm.main(["--config", str(cfg), "--out", str(out)]) == 0  # 无key dry-run写空矩阵不报错
     assert "示例厂商" in out.read_text(encoding="utf-8")
     assert mm.main(["--config", str(tmp_path / "missing.json")]) == 2
+def test_list_vendors_no_call_no_key_leak(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("MM_TEST_KEY", "fake-key-for-test-only")
+    cfg = tmp_path / "vendors.json"; cfg.write_text(json.dumps({"vendors": [VENDOR]}), encoding="utf-8")
+    monkeypatch.setattr(mm, "http_transport", lambda *a: (_ for _ in ()).throw(AssertionError("list不应发请求")))
+    assert mm.main(["--config", str(cfg), "--list-vendors"]) == 0; out = capsys.readouterr().out
+    assert "示例厂商" in out and "m1" in out and "MM_TEST_KEY(已设置)" in out and "fake-key-for-test-only" not in out
+    monkeypatch.delenv("MM_TEST_KEY"); assert "MM_TEST_KEY(未设置)" in mm.list_vendors([VENDOR])
+    assert mm.main(["--list-vendors"]) == 0 and "已配置厂商 0 家" in capsys.readouterr().out
+    assert mm.main(["--config", str(tmp_path / "missing.json"), "--list-vendors"]) == 2
 def test_cases_are_three_signoff_calls():
     assert [c["id"] for c in mm.CASES] == ["calc_tia", "calc_link", "lint_project"]
     assert all(c["prompt"] and c["expect"] for c in mm.CASES)

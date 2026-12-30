@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""多模型兼容矩阵:同一组3个签核调用prompt逐家跑,记录Schema通过/参数漂移/耗时,输出Markdown。配置JSON:{"vendors":[{"name","base_url","model","key_env"}]}(或顶层数组);key只从环境变量读,永不落盘/打印。无key或--dry-run:该家记dry-run空行不报错、不计入兼容结论。用法:model_matrix.py [--config f] [--out f] [--dry-run]"""
+"""多模型兼容矩阵:同一组3个签核调用prompt逐家跑,记录Schema通过/参数漂移/耗时,输出Markdown。配置JSON:{"vendors":[{"name","base_url","model","key_env"}]}(或顶层数组);key只从环境变量读,永不落盘/打印。无key或--dry-run:该家记dry-run空行不报错、不计入兼容结论。用法:model_matrix.py [--config f] [--out f] [--dry-run] [--list-vendors只列配置不调用]"""
 import argparse, json, math, os, sys, time, urllib.request
 from pathlib import Path; sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from llm.json_guard import extract_json  # noqa: E402
@@ -47,12 +47,14 @@ def render_markdown(rows):
     if not rows: lines.append("| （未配置厂商） | — | dry-run | " + "— | " * (len(CASES) + 1))
     live = sum(1 for r in rows if r["mode"] == "live"); lines += ["", f"实测厂商 {live}/{len(rows)};dry-run(无key)不计入兼容结论,禁止虚报。"]
     return "\n".join(lines) + "\n"
+def list_vendors(vendors):  # 只列配置不调用:key只报环境变量名与有无,永不打印值
+    return "\n".join([f"已配置厂商 {len(vendors)} 家(仅列配置,未发任何请求):"] + [f"- {v.get('name', '?')} | model={v.get('model', '?')} | base_url={v.get('base_url', '?')} | key_env={v.get('key_env', '?')}({'已设置' if os.environ.get(v.get('key_env', '')) else '未设置'})" for v in vendors]) + "\n"
 def main(argv=None):
     p = argparse.ArgumentParser(prog="model_matrix", description="多模型兼容矩阵(dry-run无key不报错)"); p.add_argument("--config", help="厂商配置JSON,省略则输出空矩阵")
     p.add_argument("--out", help="Markdown输出文件,省略则打印stdout"); p.add_argument("--dry-run", action="store_true", help="强制全部dry-run,不发请求")
-    p.add_argument("--timeout", type=float, default=30, help="单次调用超时秒"); a = p.parse_args(argv)
+    p.add_argument("--timeout", type=float, default=30, help="单次调用超时秒"); p.add_argument("--list-vendors", action="store_true", help="只列配置不调用任何厂商"); a = p.parse_args(argv)
     try: vendors = load_vendors(a.config) if a.config else []
     except (OSError, ValueError) as exc: print(f"配置错误: {exc}", file=sys.stderr); return 2
-    text = render_markdown(run_matrix(vendors, dry_run=a.dry_run, timeout=a.timeout))
+    text = list_vendors(vendors) if a.list_vendors else render_markdown(run_matrix(vendors, dry_run=a.dry_run, timeout=a.timeout))
     Path(a.out).write_text(text, encoding="utf-8") if a.out else print(text, end=""); return 0
 if __name__ == "__main__": sys.exit(main())

@@ -1,39 +1,18 @@
 """规则: TIA 高阻节点保护环/铺铜挖空检查(纯函数,无 IO)。VREF 类参考电压网
 不判(显式列名除外)。nets: dict 列表或 {网名:[引脚]/dict}。"""
 import re
+from rules._inputs import component_list, mapping, names, net_list, net_refs, part_text, pin_map
 
 _HI = re.compile(r"TIA[_-]?IN|IN[-_]|SUMMING|HIGH[_-]?Z|高阻|PD[_-]?IN|PHOTO", re.I)
 _PD = re.compile(r"photodiode|photo[_-]?diode|光电二极管|\bPD\b", re.I)
 _REF = re.compile(r"VREF|V[_-]?REF|REF[_-]?V|REFERENCE|基准|参考电压", re.I)
 
 
-def _nets(nets):
-    if not isinstance(nets, dict): return list(nets or [])
-    return [{"name": k, **v} if isinstance(v, dict) else
-            {"name": k, "pins": list(v) if isinstance(v, (list, tuple, set))
-             else [v] if v else []} for k, v in nets.items()]
-
-
 def _name(net): return str(net.get("name") or net.get("net") or "")
 
 
-def _refs(net):
-    out = set()
-    for p in net.get("pins") or net.get("nodes") or net.get("connections") or []:
-        out.add(str(p.get("refdes") if isinstance(p, dict) else p).split(".")[0])
-    return out
-
-
 def _is_pd(comp):
-    text = " ".join(str(comp.get(k) or "") for k in ("role", "kind", "type", "model"))
-    attrs = comp.get("attrs") or {}
-    return bool(_PD.search(text + " " + " ".join(map(str, attrs.values()))))
-
-
-def _pin_nets(comp):
-    pins = comp.get("pins") or {}
-    return set(pins.values()) if isinstance(pins, dict) else {
-        p.get("net") for p in pins if isinstance(p, dict)}
+    return bool(_PD.search(part_text(comp, "role", "kind", "type", "model")))
 
 
 def _warn(code, net, refs, message):
@@ -43,16 +22,18 @@ def _warn(code, net, refs, message):
 
 
 def check(components, nets, params=None):
-    params, comps, net_list = params or {}, list(components or []), _nets(nets)
-    pd_refs = {c.get("refdes") for c in comps if _is_pd(c)}
-    hi_names = {str(n) for n in params.get("high_z_nets") or []}
-    guard_names = {str(n) for n in params.get("guard_ring_nets") or []}
-    keepout_names = {str(n) for n in params.get("pour_keepout_nets") or []}
-    guards = [n for n in net_list if "GUARD" in _name(n).upper()]
+    params, nets = mapping(params), net_list(nets)
+    # 不将未知位号混入排序，也不能把两个缺位号的元件当成同一元件。
+    comps = [c for c in component_list(components) if c.get("refdes")]
+    pd_refs = {c["refdes"] for c in comps if _is_pd(c)}
+    hi_names = names(params.get("high_z_nets"))
+    guard_names = names(params.get("guard_ring_nets"))
+    keepout_names = names(params.get("pour_keepout_nets"))
+    guards = [net_refs(n) for n in nets if "GUARD" in _name(n).upper()]
     warnings = []
-    for net in net_list:
-        name, refs = _name(net), _refs(net)
-        refs |= {c.get("refdes") for c in comps if name in _pin_nets(c)}
+    for net in nets:
+        name, refs = _name(net), net_refs(net)
+        refs |= {c["refdes"] for c in comps if name in pin_map(c).values()}
         is_hi = name in hi_names or bool(_HI.search(name)) or (
             bool(refs & pd_refs) and any(r and r[0] in "Uu" for r in refs))
         if not is_hi or "GUARD" in name.upper() or (
@@ -60,7 +41,7 @@ def check(components, nets, params=None):
             continue
         has_guard = bool(net.get("guard_ring") or net.get("has_guard_ring")
                          or name in guard_names
-                         or any(_refs(g) & refs for g in guards))
+                         or any(g & refs for g in guards))
         if not has_guard:
             warnings.append(_warn("NO_GUARD_RING", net, refs,
                 f"高阻节点 {name} 未见保护环(guard ring),漏电流/表面污染易引入误差,"

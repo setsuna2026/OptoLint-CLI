@@ -1,56 +1,54 @@
 """TIA 反馈极性与高阻节点走线检查。components:[{refdes,kind/model,pins:{脚名:网络}
 或[{name,net}]}];nets:{网络:{length_mm}}或[{name,length_mm}];params:{max_hiz_trace_mm=5}。
 返回[{level,code,refdes,net,message}]，level 为 error/warning。"""
+from rules._inputs import as_text, component_list, items, mapping, number, pin_map
+
 PD_KEYS = ("photodiode", "photo_diode", "光电二极管", "pd")
-def _pins(comp):
-    pins = comp.get("pins") or {}
-    if isinstance(pins, dict): return {str(k): v for k, v in pins.items() if v}
-    return {str(p.get("name") or p.get("pin")): p.get("net")
-            for p in pins if isinstance(p, dict) and p.get("net")}
+
 def _role(name):
     n = name.upper().replace("−", "-").replace(" ", "")
     if "IN-" in n or "反相" in name or n in ("-", "VN", "INN", "-IN"): return "in-"
     if "IN+" in n or "同相" in name or n in ("+", "VP", "INP", "+IN"): return "in+"
     return "out" if n in ("OUT", "OUTPUT", "VOUT", "输出") or n.startswith("OUT") else None
 def _is_pd(comp, input_nets):
-    text = " ".join(str(comp.get(k) or "") for k in ("kind", "type", "model")).lower()
+    text = " ".join(as_text(comp.get(k) or "") for k in ("kind", "type", "model")).lower()
     ref = str(comp.get("refdes") or "")
     return any(k in text for k in PD_KEYS) or (
-        ref[:1] == "D" and bool(set(_pins(comp).values()) & input_nets))
+        ref[:1] == "D" and bool(set(pin_map(comp).values()) & input_nets))
 def _net_len_mm(nets, name):
     item = nets.get(name) if isinstance(nets, dict) else next(
-        (x for x in nets or [] if isinstance(x, dict)
+        (x for x in items(nets) if isinstance(x, dict)
          and (x.get("name") or x.get("net")) == name), None)
-    if isinstance(item, (int, float)): return float(item)
+    if isinstance(item, (int, float)): return number(item)
     if isinstance(item, dict):
-        return next((float(item[k]) for k in
+        return next((number(item[k]) for k in
                      ("length_mm", "trace_length_mm", "routed_length_mm", "length")
                      if isinstance(item.get(k), (int, float))), None)
     return None
 def check(components, nets, params=None):
     """检 PD 接同相端、反馈网络接错/缺失、高阻求和节点走线过长。"""
-    limit = float((params or {}).get("max_hiz_trace_mm", 5.0))
-    alerts, comps = [], components or []
+    limit = number(mapping(params).get("max_hiz_trace_mm"), 5.0)
+    alerts, comps = [], component_list(components)
     alert = lambda lv, code, ref, net, msg: alerts.append(  # noqa: E731
         {"level": lv, "code": code, "refdes": ref, "net": net, "message": msg})
     for comp in comps:
         roles = {}
-        for pin, net in _pins(comp).items():
+        for pin, net in pin_map(comp).items():
             if _role(pin): roles.setdefault(_role(pin), net)
         if "in-" not in roles or "out" not in roles: continue  # 认不出不判，防误报
         ref, in_n = comp.get("refdes"), roles["in-"]
         in_p, out = roles.get("in+"), roles["out"]
         for pd in comps:
-            if in_p and _is_pd(pd, {in_n, in_p}) and in_p in _pins(pd).values():
+            if in_p and _is_pd(pd, {in_n, in_p}) and in_p in pin_map(pd).values():
                 alert("error", "TIA_PD_ON_NONINVERTING", pd.get("refdes"), in_p,
                       f"光电二极管 {pd.get('refdes')} 接运放 {ref} 同相端，应接反相求和节点 {in_n}")
-        fb = [c for c in comps if str(c.get("refdes") or "")[:1] in "RC"
-              and out in _pins(c).values()]
-        wrong = [c for c in fb if in_p and in_p in _pins(c).values()]
+        fb = [c for c in comps if (c.get("refdes") or "").startswith(("R", "C"))
+              and out in pin_map(c).values()]
+        wrong = [c for c in fb if in_p and in_p in pin_map(c).values()]
         if wrong:
             alert("error", "TIA_FEEDBACK_TO_NONINVERTING", wrong[0].get("refdes"), in_p,
                   f"反馈网络 {wrong[0].get('refdes')} 接输出到同相端成正反馈，应接反相端 {in_n}")
-        elif not [c for c in fb if in_n in _pins(c).values()]:
+        elif not [c for c in fb if in_n in pin_map(c).values()]:
             alert("error", "TIA_FEEDBACK_MISSING", ref, in_n,
                   f"输出 {out} 与反相端 {in_n} 间无反馈电阻/电容，TIA 无负反馈")
         length = _net_len_mm(nets, in_n)

@@ -3,48 +3,51 @@
 电源网匹配VCC/VDD/3V3/5V等（power_nets覆盖）；power_pins=[{refdes,x,y,net?}]直给优先；max_dist_mm默认5.0。
 只判接电源网的电容：已知所连网络且无一电源网者（反馈/耦合电容）跳过不报；decouple_caps明示者照判。"""
 import math, re
+from rules._inputs import component_list, items, mapping, names, net_list, net_pins, number
 _POWER = re.compile(r"(VCC|VDD|AVDD|DVDD|VBAT|VIN|3V3|5V|1V8|\+)", re.I)
 
-def _pins(nets):
-    items = nets.items() if isinstance(nets, dict) else (
-        (n.get("name") or n.get("net"), n.get("pins") or n.get("nodes") or [])
-        for n in (nets or []) if isinstance(n, dict))
-    out = []
-    for net, pins in items:
-        for p in pins or []:
-            if isinstance(p, dict):
-                out.append((net, p.get("refdes"), p.get("x"), p.get("y")))
-            elif isinstance(p, (list, tuple)) and p:
-                out.append((net, p[0], None, None))
-            elif isinstance(p, str):
-                out.append((net, re.split(r"[.\-]", p)[0], None, None))
-    return out
+
+def _power_pins(raw):
+    # 显式引脚缺坐标时跳过；若均不可用，仍可从网络恢复电源脚。
+    for p in items(raw):
+        if not isinstance(p, dict):
+            continue
+        x, y = number(p.get("x")), number(p.get("y"))
+        if not all(p.get(k) is None or isinstance(p[k], str) for k in ("net", "refdes")): continue
+        if x is not None and y is not None:
+            yield p.get("net"), p.get("refdes"), x, y
+
 
 def check(components, nets, params=None):
-    params, comps = params or {}, components or []
-    max_d = float(params.get("max_dist_mm", 5.0))
+    params, comps = mapping(params), component_list(components)
+    max_d = number(params.get("max_dist_mm"), 5.0)
     by_ref = {c.get("refdes"): c for c in comps}
-    pins, cap_nets = _pins(nets), {}
+    pins = [(n.get("name") or n.get("net"), p["refdes"], p.get("x"), p.get("y"))
+            for n in net_list(nets) for p in net_pins(n)]
+    cap_nets = {}
     for net, ref, _, _ in pins:
         cap_nets.setdefault(ref, set()).add(net)
-    is_power = lambda net: net in params["power_nets"] if params.get("power_nets") else bool(net and _POWER.search(str(net)))  # noqa: E731
-    power = [(p.get("net"), p.get("refdes"), p["x"], p["y"]) for p in params.get("power_pins") or []]
+    power_nets, selected = names(params.get("power_nets")), names(params.get("decouple_caps"))
+    def is_power(net):
+        return net in power_nets if power_nets else bool(net and _POWER.search(net))
+    power = list(_power_pins(params.get("power_pins")))
     if not power:
         for net, ref, x, y in pins:
             is_p = is_power(net)
             comp = by_ref.get(ref) or {}
-            px, py = comp.get("x") if x is None else x, comp.get("y") if y is None else y
+            px = number(x, number(comp.get("x")))
+            py = number(y, number(comp.get("y")))
             if is_p and not str(ref or "").startswith("C") and px is not None and py is not None:
                 power.append((net, ref, px, py))
-    caps = [c for c in comps if c.get("refdes") in params["decouple_caps"]] if params.get("decouple_caps") \
+    caps = [c for c in comps if c.get("refdes") in selected] if selected \
         else [c for c in comps if re.match(r"C\d", str(c.get("refdes") or ""))]
     alerts = []
     for cap in caps:
-        ref, cx, cy = cap.get("refdes"), cap.get("x"), cap.get("y")
+        ref, cx, cy = cap.get("refdes"), number(cap.get("x")), number(cap.get("y"))
         if cx is None or cy is None:
             continue
         known = cap_nets.get(ref)
-        if known and not params.get("decouple_caps") and not any(is_power(n) for n in known):
+        if known and not selected and not any(is_power(n) for n in known):
             continue  # 反馈/耦合等非退耦电容，不判不报info
         cand = [p for p in power if not cap_nets.get(ref) or p[0] is None or p[0] in cap_nets[ref]]
         if not cand:

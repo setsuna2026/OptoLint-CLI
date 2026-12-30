@@ -13,6 +13,7 @@
 #   60747-5-5)及板上焊盘/开槽对壳体爬电路径的影响;当前中心距减外接圆
 #   半径只是板上元件间距近似,不等于封装外部爬电。
 import math
+from rules._inputs import as_text, component_list, items, mapping, names, net_list, net_refs, number, part_text
 
 DEFAULT_TABLE = {50: 1.0, 100: 2.0, 250: 5.0, 400: 8.0, 600: 12.0, 1000: 20.0}
 OPTO = ("opto", "光耦", "pc817", "el817", "tlp", "hcpl", "6n137", "ps2501", "l817")
@@ -24,56 +25,58 @@ def _side_word(text):
     return "hv" if any(w in text for w in HV_WORDS) else ("lv" if any(w in text for w in LV_WORDS) else None)
 
 
+def _voltage_side(row, threshold):
+    volt = number(row.get("voltage_v"))
+    return None if volt is None else ("hv" if volt > threshold else "lv")
+
+
 def _net_map(nets, threshold):
     # nets: [{name,refdes|components|pins,side,voltage_v}] 或 {name:[refdes]}
-    items = nets.items() if isinstance(nets, dict) else ((n.get("name"), n) for n in nets or [] if isinstance(n, dict))
     out = {}
-    for name, n in items:
-        members = n if isinstance(n, list) else next((n[k] for k in ("refdes", "components", "pins", "members") if n.get(k)), [])
-        side = _side_word(str(n.get("side", "")).lower()) if isinstance(n, dict) else None
-        volt = n.get("voltage_v") if isinstance(n, dict) else None
-        if side is None and volt is not None:
-            side = "hv" if float(volt) > threshold else "lv"
-        out.update({str(ref): (side, name) for m in members for ref in [m.get("refdes") if isinstance(m, dict) else m] if ref})
+    for n in net_list(nets):
+        side = _side_word(as_text(n.get("side", "")).lower()) or _voltage_side(n, threshold)
+        out.update({ref: (side, n.get("name")) for ref in net_refs(n)})
     return out
 
 
 def _required(params):
-    if params.get("min_clearance_mm") is not None: return float(params["min_clearance_mm"])
+    if params.get("min_clearance_mm") is not None: return number(params["min_clearance_mm"])
     table = params.get("clearance_table_mm") or DEFAULT_TABLE
-    pairs = sorted((float(k), float(v)) for k, v in (table.items() if isinstance(table, dict) else table))
-    volt = float(params.get("voltage_v", params.get("isolation_voltage_v", 250)))
+    rows = table.items() if isinstance(table, dict) else items(table)
+    pairs = [(number(r[0]), number(r[1])) for r in rows if isinstance(r, (list, tuple)) and len(r) == 2]
+    volt = number(params.get("voltage_v", params.get("isolation_voltage_v", 250)))
+    if volt is None or not pairs or any(None in pair for pair in pairs): return None
+    pairs.sort()
     return next((mm for v, mm in pairs if volt <= v), pairs[-1][1])
 
 
 def _classify(c, params, net_map, threshold):
     ref = str(c.get("refdes") or ""); net_side, net = net_map.get(ref, (None, None))
-    forced = "hv" if ref in (params.get("hv_refdes") or []) else ("lv" if ref in (params.get("lv_refdes") or []) else None)
+    forced = "hv" if ref in names(params.get("hv_refdes")) else ("lv" if ref in names(params.get("lv_refdes")) else None)
     if forced: return forced, net
-    vals = [c.get(k) for k in ("refdes", "model", "type", "side", "domain")]
-    text = " ".join(str(v) for v in vals + list((c.get("attrs") or {}).values()) if v).lower()
-    volt = c.get("voltage_v")
-    side = _side_word(text) or net_side or (("hv" if float(volt) > threshold else "lv") if volt is not None else None) or ("hv" if any(w in text for w in OPTO) else None)
+    text = part_text(c, "refdes", "model", "type", "side", "domain").lower()
+    side = _side_word(text) or net_side or _voltage_side(c, threshold) or ("hv" if any(w in text for w in OPTO) else None)
     return side, net
 
 
 def _dist(hv, lv, scale):
     dist = math.hypot(float(hv["x"]) - float(lv["x"]), float(hv["y"]) - float(lv["y"])) * scale
     for c in (hv, lv):
-        w, h = c.get("width_mm") or c.get("width"), c.get("height_mm") or c.get("height")
-        if w and h: dist -= math.hypot(float(w), float(h)) / 2
+        w, h = number(c.get("width_mm") or c.get("width")), number(c.get("height_mm") or c.get("height"))
+        if w and h: dist -= math.hypot(w, h) / 2
     return dist
 
 
 def check(components, nets=None, params=None):
     """返回告警[{level,code,refdes,net,message}],无违规返回[]。"""
-    params = params or {}; threshold = float(params.get("hv_threshold_v", 60))
-    required = _required(params); scale = UNIT_MM.get(params.get("coord_unit", "mm"), 1.0)
+    params = mapping(params); threshold = number(params.get("hv_threshold_v"), 60)
+    required = _required(params); scale = UNIT_MM.get(as_text(params.get("coord_unit", "mm")), 1.0)
+    if required is None: return []
     basis = ("用户给定间距要求(未按IEC 60664认证)" if params.get("min_clearance_mm") is not None
              or params.get("clearance_table_mm") else "默认工程估算间距(非IEC 60664认证爬电值)")
     net_map = _net_map(nets, threshold)
-    comps = components.values() if isinstance(components, dict) else components or []
-    placed = [(side, net, c) for c in comps if c.get("x") is not None and c.get("y") is not None
+    placed = [(side, net, c) for c in component_list(components)
+              if number(c.get("x")) is not None and number(c.get("y")) is not None
               for side, net in [_classify(c, params, net_map, threshold)] if side]
     alerts = []
     for _, hv_net, hv in (p for p in placed if p[0] == "hv"):
