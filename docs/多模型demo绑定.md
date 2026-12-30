@@ -45,3 +45,18 @@ demo 流水线 = `scripts/demo_e2e.sh` 五步：①validate_eprj3_sample 结构�
 ## 4. 结论口径
 
 可申报：**4 家（腾讯混元 hy4、NVIDIA Nemotron-3-Ultra:free、七牛 conatus-free、DeepSeek-V4.1-Flash:free）在同一冻结 6 题集（SHA f04972e5…）上 6/6 通过，输出与 demo 的 calc 四段 + lint/lint--patch 接口逐项对齐**。不可申报：模型已在 demo_e2e 内端到端实调、已对真板签核、calc 数值已逐家过金标——三项均为上列【缺口】，需后续工单实跑补证（本单按令不新调 API 省额度）。
+
+## 5. WO-B11 离线端到端喂入校验（2026-12-31，无新 API 调用）
+
+补 §3 前两项缺口：把 `ops/ev/MULTIMODEL_6Q.json` 已存 4 家 6 题模型 raw JSON 逐家逐题实际喂入本地 CLI 执行。仓外脚本 `/tmp/wo-b11/verify_binding.py`（不入仓），结果 `/tmp/wo-b11/result.json`，证据 `ops/ev/WO-B11.json`；脚本 EXIT=0。calc 容差：相对 1e-9、绝对 1e-15，字符串/None 精确；金标按 `docs/评分与金标.md` §2 公式在脚本内独立实现手算（不 import 仓 core），代入冻结题参数。
+
+| 题 | 喂入方式 | 实跑关键值（4 家参数数值等价，结果一致） | 公式金标比对 |
+|---|---|---|---|
+| calc_tia | `{tia:params}`→`calc -` | Rf=100000Ω，Cf=2.518108pF，f-3dB=840705.94Hz，Q=0.707107，PM=65.530° | 4/4 PASS |
+| calc_link | 同上 | 总损耗6.25dB，Prx=1.185687mW/0.739700dBm，Iph=5.335591e-4A | 4/4 PASS |
+| calc_noise | 同上 | V_total=1.417483e-6V，SNR=76.9696dB | 4/4 PASS |
+| calc_led | 同上 | R=70Ω，P=0.028W，降额0.112，绿 | 4/4 PASS |
+| lint_project | `lint samples/bad` | status=fail=expect_status，EXIT=2，score=0，报告含 schema required 四键、warnings 条目含 level/code/message | 4/4 PASS |
+| lint_patch_optocoupler | `lint samples/case_optocoupler --patch <tmp>.patch.json` | status=fail，EXIT=2，score=60；patch format=`optolint.patch/1`、readonly=true、2 条含 refdes/field/suggested/reason | 4/4 PASS |
+
+合计 **24/24 PASS**。如实保留两点：①与 `评分与金标.md` demo **数值**金标直接比对 calc 四题全为 FAIL_INPUT_DIFF——demo 输入与冻结题参数不同（如 tia demo cin_f=1e-11/Rf=10000 vs 冻结 cin_f=2e-11/Rf=1e5），数值本不应相等，未改数凑齐；有效金标是同文公式代入冻结参数的手算值，上表已逐家比对。②lint 在当前工作树执行（含 B06a 未提交 rules/lint 改动），非 HEAD `604119b` clean 复现；lint 对象仍为合成样本非真板，§3 该缺口不变。至此可申报口径升级为：4 家模型输出 JSON 已离线端到端喂入 calc/lint 执行并逐家过公式金标/结构校验；仍不可申报模型在 demo_e2e 内运行时实调或对真板签核。
