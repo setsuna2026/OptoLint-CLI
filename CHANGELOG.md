@@ -5,15 +5,17 @@
 及 skill/manifest.json 版本 0.2.0 对齐）：确定性核心与合成基准已跑通；
 真实嘉立创 EDA 桌面端 `.eprj3` 样本字段对齐仍在进行，尚未宣称真实工程兼容。
 下方 v0.1 为历史条目。
-现状（2026-12-31）：≥47 commit（截至 e2f2f93），494 passed、1 skipped。
+现状（2026-12-31）：≥47 commit（截至 e2f2f93），500 passed、1 skipped。
 
 ## 未发布 — v0.2（开发中，未打 tag；2026-12-31）
 
-现状统一口径：≥47 commit（截至 e2f2f93），`pytest tests/ -q` 494 passed、1 skipped（2026-12-31 实测）。
+现状统一口径：≥47 commit（截至 e2f2f93），`pytest tests/ -q` 500 passed、1 skipped（2026-12-31 实测）。
 
 ### 新增
 
-- WO-B49b：score 口径文档同步——自建双板现口径 opto_tia_demo score 85/warn（error 0、warning 3、triggered 3/skipped 4/clean 1，tia 解锁后口径）、normal_ldo_demo score 100 但 8/8 规则 skipped（skipped≠clean）；全仓 494 passed、1 skipped。
+- WO-B53：decouple 部分判定——已判距电容>0 且有真未知子项（模组锚点内部去耦未知/连接器归属不确定）时发 info `DECOUPLE_PARTIAL_JUDGED`（已判距数+未知位号+非全 clean），skip 子项保留，整条不再 skipped 掩盖已知结果、亦不报全 clean；全未知仍 skipped、全已知不变、non-U/RF 启发式排除口径不变。normal_ldo_demo 现口径 score 99、info 1、triggered 1/skipped 7/clean 0（取代 WO-B49b 的 100/8-8 skipped）；全仓 500 passed、1 skipped。
+
+- WO-B49b：score 口径文档同步——自建双板现口径 opto_tia_demo score 85/warn（error 0、warning 3、triggered 3/skipped 4/clean 1，tia 解锁后口径）、normal_ldo_demo score 100 但 8/8 规则 skipped（skipped≠clean）；全仓当时 494 通过、1 skipped（现口径见 WO-B53）。
 - WO-B06a/B06b：8 条规则全上报 SKIP 三态（triggered/skipped/clean，coverage=reported），未签核显式 skipped 非 clean；bad_ratio>20% PARSE_DEGRADED 禁 pass（当时全量通过，数字见上方现状口径）。
 
 - WO-C01：HTML 导出接通，实测命令 `python3 cli/optolint.py lint samples/bad --html /tmp/optolint-bad.html`（EXIT=2 为有告警预期，报告 7947B、11 条告警全对应，二次导出字节一致）；`inspect-schema` 探针接通，坏行不崩。
@@ -26,6 +28,8 @@
 首个公开版本，17 个提交，200 个测试全过，CI 全绿。
 
 ### 新增
+
+- WO-B53：decouple 部分判定——已判距电容>0 且有真未知子项（模组锚点内部去耦未知/连接器归属不确定）时发 info `DECOUPLE_PARTIAL_JUDGED`（已判距数+未知位号+非全 clean），skip 子项保留，整条不再 skipped 掩盖已知结果、亦不报全 clean；全未知仍 skipped、全已知不变、non-U/RF 启发式排除口径不变。normal_ldo_demo 现口径 score 99、info 1、triggered 1/skipped 7/clean 0（取代 WO-B49b 的 100/8-8 skipped）；全仓 500 passed、1 skipped。
 
 - 项目骨架、中文 README、spec/report 双 JSON Schema、单文件逻辑行门禁。
 - 确定性物理核：光电链路预算、TIA 参数/带宽/相位裕度、TIA 噪声、

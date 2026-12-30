@@ -1,5 +1,6 @@
 """DECOUPLE:退耦电容距最近IC电源引脚(无焊盘坐标时器件中心)过远检出,坐标mm。
-bulk≥1uF阈值放宽2倍;<1nF RF电容不判;连接器焊盘更近/模组锚点记skip不报FAR。"""
+bulk≥1uF阈值放宽2倍;<1nF RF电容不判;连接器焊盘更近/模组锚点记skip不报FAR;
+已判距>0且有未知子项时发DECOUPLE_PARTIAL_JUDGED info部分判定,不整条skipped亦非全clean(WO-B53)。"""
 import math, re; from rules._inputs import component_list, items, mapping, names, net_list, net_pins, number
 from rules._decouple_caps import CONN as _CONN, cap_f as _cap_f, is_module as _is_module, power_pins as _power_pins, anchor_pins as _anchors, skip_list as _skips
 _POWER = re.compile(r"(VCC|VDD|AVDD|DVDD|VBAT|VIN|3V3|5V|1V8|\+|(?<![A-Z0-9])(?:VBUS|VUSB|VSYS)(?:$|[_+\-/](?:\d|PWR|POWER|IN|OUT)|[0-9])|(?<![A-Z0-9])(?:\d+V\d*|V\d+V\d*)(?![A-Z0-9]))", re.I)
@@ -55,5 +56,8 @@ def check_with_state(components, nets, params=None):
                            "code": "DECOUPLE_FAR", "refdes": ref, "net": net,
                            "message": f"退耦电容 {ref} 距最近{kind} {pref}({net}) "
                                       f"{dist:.2f}mm > {limit:.2f}mm{'（bulk≥1uF阈值放宽2倍）' if bulk else ''}（heuristic_no_standard:工程阈值无标准出处，max_dist_mm可配），请移近{pref}"})
+    if judged and (unknown := ambig + module):  # 部分判定:已知结果不被未知子项整条skip掩盖
+        alerts.append({"level": "info", "code": "DECOUPLE_PARTIAL_JUDGED", "refdes": str(unknown[0]), "net": None,
+                       "message": f"去耦部分判定:已判距电容{judged}个(远距见DECOUPLE_FAR,无则已判距部分通过),另{len(unknown)}个电容因锚点未知未判距:{','.join(map(str, unknown[:12]))}(模组内部去耦未知/连接器归属不确定,子项见skip),非全clean"})
     return alerts, _skips(non_u, ambig, rf, module, judged, before, dedup_n)
 def check(components, nets, params=None): return check_with_state(components, nets, params)[0]

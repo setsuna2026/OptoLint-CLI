@@ -25,7 +25,7 @@
 
 ## 2. 与 demo 流水线的对应关系
 
-demo 流水线 = `scripts/demo_e2e.sh` 五步：①validate_eprj3_sample 结构校验 → ②opto_tia_demo[REAL_ENGINE_SELF_BUILT] lint+HTML/SVG/patch → ③normal_ldo_demo[REAL_ENGINE_SELF_BUILT] 同上 → ④calc 物理四核（link/tia/noise/led）→ ⑤多模型兼容表。真板同流水线证据 WO-A6b：非自建 audit ESP32 USB-C 4layer 板 validate EXIT0、lint warn EXIT1（score 95，DECOUPLE_FAR×1）、patch 1 条、acceptance_contract EXIT0 ok=true；自建两板同命令 score 85/80（WO-A6b 时点，均 [REAL_ENGINE_SELF_BUILT]）；现口径 WO-B49b 实跑为 opto_tia_demo 85/warn（error 0、warning 3、triggered 3/skipped 4/clean 1，tia 解锁后口径）、normal_ldo_demo 100 但 8/8 规则 skipped（skipped≠clean），旧 80 已过期。
+demo 流水线 = `scripts/demo_e2e.sh` 五步：①validate_eprj3_sample 结构校验 → ②opto_tia_demo[REAL_ENGINE_SELF_BUILT] lint+HTML/SVG/patch → ③normal_ldo_demo[REAL_ENGINE_SELF_BUILT] 同上 → ④calc 物理四核（link/tia/noise/led）→ ⑤多模型兼容表。真板同流水线证据 WO-A6b：非自建 audit ESP32 USB-C 4layer 板 validate EXIT0、lint warn EXIT1（score 95，DECOUPLE_FAR×1）、patch 1 条、acceptance_contract EXIT0 ok=true；自建两板同命令 score 85/80（WO-A6b 时点，均 [REAL_ENGINE_SELF_BUILT]）；现口径 WO-B49b 实跑为 opto_tia_demo 85/warn（error 0、warning 3、triggered 3/skipped 4/clean 1，tia 解锁后口径）、normal_ldo_demo 100 但 8/8 规则 skipped（skipped≠clean），旧 80 已过期；WO-B53 部分判定后 normal_ldo_demo 为 99、info 1、triggered 1/skipped 7/clean 0。
 
 | 冻结题 | 模型输出绑定的 demo 环节 | 对应程度 |
 |---|---|---|
