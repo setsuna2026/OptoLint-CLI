@@ -1,0 +1,21 @@
+{
+ "supply_voltage_v": 5,
+ "led_vf_v": 1.4,
+ "led_if_max_a": 0.1,
+ "resistor_power_w": 0.25,
+ "target_current_a": 0.03,
+ "sense_voltage_v": 0.003,
+ "max_dist_mm": 5.0,
+ "max_hiz_trace_mm": 5.0,
+ "max_pd_opamp_dist_mm": 10.0,
+ "coord_unit": "mm",
+ "keepout": {
+  "x_min": 28,
+  "y_min": 8,
+  "x_max": 32,
+  "y_max": 12
+ },
+ "keepout_exempt": [
+  "D1"
+ ]
+}

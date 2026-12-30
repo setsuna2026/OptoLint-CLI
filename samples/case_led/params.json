@@ -1,0 +1,12 @@
+{
+ "supply_voltage_v": 24,
+ "led_vf_v": 3.2,
+ "led_if_max_a": 0.35,
+ "resistor_power_w": 2,
+ "target_current_a": 0.35,
+ "sense_voltage_v": 0.035,
+ "max_dist_mm": 5.0,
+ "max_hiz_trace_mm": 5.0,
+ "max_pd_opamp_dist_mm": 10.0,
+ "coord_unit": "mm"
+}

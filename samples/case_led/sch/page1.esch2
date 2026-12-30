@@ -1,0 +1,174 @@
+{"type": "DOCHEAD", "ticket": 1, "id": "0000000000000001"}||{"docType": "SCH_PAGE", "name": "case_led", "synthetic": true}|
+{"type": "COMPONENT", "ticket": 2, "id": "0000000000000001"}||{"partId": "15.1", "x": 10, "y": 10, "rotation": 0}|
+{"type": "ATTR", "ticket": 3, "id": "00000000000003f8"}||{"parentId": "0000000000000001", "key": "Designator", "value": "R10"}|
+{"type": "ATTR", "ticket": 4, "id": "00000000000003f9"}||{"parentId": "0000000000000001", "key": "Manufacturer Part", "value": "15"}|
+{"type": "ATTR", "ticket": 5, "id": "00000000000003fa"}||{"parentId": "0000000000000001", "key": "Value", "value": "15"}|
+{"type": "ATTR", "ticket": 6, "id": "00000000000003fb"}||{"parentId": "0000000000000001", "key": "Power", "value": "5W"}|
+{"type": "PAD_NET", "ticket": 7, "id": "00000000000007e0"}||{"componentId": "0000000000000001", "pinNumber": "1", "pinName": "1", "netName": "VCC"}|
+{"type": "PAD_NET", "ticket": 8, "id": "00000000000007e1"}||{"componentId": "0000000000000001", "pinNumber": "2", "pinName": "2", "netName": "S1_A"}|
+{"type": "COMPONENT", "ticket": 9, "id": "0000000000000002"}||{"partId": "SYNTH-HP-LED.1", "x": 16, "y": 10, "rotation": 0}|
+{"type": "ATTR", "ticket": 10, "id": "0000000000000408"}||{"parentId": "0000000000000002", "key": "Designator", "value": "LED11"}|
+{"type": "ATTR", "ticket": 11, "id": "0000000000000409"}||{"parentId": "0000000000000002", "key": "Manufacturer Part", "value": "SYNTH-HP-LED"}|
+{"type": "ATTR", "ticket": 12, "id": "000000000000040a"}||{"parentId": "0000000000000002", "key": "Vf", "value": "3.2"}|
+{"type": "ATTR", "ticket": 13, "id": "000000000000040b"}||{"parentId": "0000000000000002", "key": "If_max", "value": "350mA"}|
+{"type": "PAD_NET", "ticket": 14, "id": "00000000000007f0"}||{"componentId": "0000000000000002", "pinNumber": "A", "pinName": "A", "netName": "S1_A"}|
+{"type": "PAD_NET", "ticket": 15, "id": "00000000000007f1"}||{"componentId": "0000000000000002", "pinNumber": "K", "pinName": "K", "netName": "S1_N1"}|
+{"type": "COMPONENT", "ticket": 16, "id": "0000000000000003"}||{"partId": "SYNTH-HP-LED.1", "x": 22, "y": 10, "rotation": 0}|
+{"type": "ATTR", "ticket": 17, "id": "0000000000000418"}||{"parentId": "0000000000000003", "key": "Designator", "value": "LED12"}|
+{"type": "ATTR", "ticket": 18, "id": "0000000000000419"}||{"parentId": "0000000000000003", "key": "Manufacturer Part", "value": "SYNTH-HP-LED"}|
+{"type": "ATTR", "ticket": 19, "id": "000000000000041a"}||{"parentId": "0000000000000003", "key": "Vf", "value": "3.2"}|
+{"type": "ATTR", "ticket": 20, "id": "000000000000041b"}||{"parentId": "0000000000000003", "key": "If_max", "value": "350mA"}|
+{"type": "PAD_NET", "ticket": 21, "id": "0000000000000800"}||{"componentId": "0000000000000003", "pinNumber": "A", "pinName": "A", "netName": "S1_N1"}|
+{"type": "PAD_NET", "ticket": 22, "id": "0000000000000801"}||{"componentId": "0000000000000003", "pinNumber": "K", "pinName": "K", "netName": "S1_N2"}|
+{"type": "COMPONENT", "ticket": 23, "id": "0000000000000004"}||{"partId": "SYNTH-HP-LED.1", "x": 28, "y": 10, "rotation": 0}|
+{"type": "ATTR", "ticket": 24, "id": "0000000000000428"}||{"parentId": "0000000000000004", "key": "Designator", "value": "LED13"}|
+{"type": "ATTR", "ticket": 25, "id": "0000000000000429"}||{"parentId": "0000000000000004", "key": "Manufacturer Part", "value": "SYNTH-HP-LED"}|
+{"type": "ATTR", "ticket": 26, "id": "000000000000042a"}||{"parentId": "0000000000000004", "key": "Vf", "value": "3.2"}|
+{"type": "ATTR", "ticket": 27, "id": "000000000000042b"}||{"parentId": "0000000000000004", "key": "If_max", "value": "350mA"}|
+{"type": "PAD_NET", "ticket": 28, "id": "0000000000000810"}||{"componentId": "0000000000000004", "pinNumber": "A", "pinName": "A", "netName": "S1_N2"}|
+{"type": "PAD_NET", "ticket": 29, "id": "0000000000000811"}||{"componentId": "0000000000000004", "pinNumber": "K", "pinName": "K", "netName": "S1_N3"}|
+{"type": "COMPONENT", "ticket": 30, "id": "0000000000000005"}||{"partId": "SYNTH-HP-LED.1", "x": 34, "y": 10, "rotation": 0}|
+{"type": "ATTR", "ticket": 31, "id": "0000000000000438"}||{"parentId": "0000000000000005", "key": "Designator", "value": "LED14"}|
+{"type": "ATTR", "ticket": 32, "id": "0000000000000439"}||{"parentId": "0000000000000005", "key": "Manufacturer Part", "value": "SYNTH-HP-LED"}|
+{"type": "ATTR", "ticket": 33, "id": "000000000000043a"}||{"parentId": "0000000000000005", "key": "Vf", "value": "3.2"}|
+{"type": "ATTR", "ticket": 34, "id": "000000000000043b"}||{"parentId": "0000000000000005", "key": "If_max", "value": "350mA"}|
+{"type": "PAD_NET", "ticket": 35, "id": "0000000000000820"}||{"componentId": "0000000000000005", "pinNumber": "A", "pinName": "A", "netName": "S1_N3"}|
+{"type": "PAD_NET", "ticket": 36, "id": "0000000000000821"}||{"componentId": "0000000000000005", "pinNumber": "K", "pinName": "K", "netName": "S1_N4"}|
+{"type": "COMPONENT", "ticket": 37, "id": "0000000000000006"}||{"partId": "SYNTH-HP-LED.1", "x": 40, "y": 10, "rotation": 0}|
+{"type": "ATTR", "ticket": 38, "id": "0000000000000448"}||{"parentId": "0000000000000006", "key": "Designator", "value": "LED15"}|
+{"type": "ATTR", "ticket": 39, "id": "0000000000000449"}||{"parentId": "0000000000000006", "key": "Manufacturer Part", "value": "SYNTH-HP-LED"}|
+{"type": "ATTR", "ticket": 40, "id": "000000000000044a"}||{"parentId": "0000000000000006", "key": "Vf", "value": "3.2"}|
+{"type": "ATTR", "ticket": 41, "id": "000000000000044b"}||{"parentId": "0000000000000006", "key": "If_max", "value": "350mA"}|
+{"type": "PAD_NET", "ticket": 42, "id": "0000000000000830"}||{"componentId": "0000000000000006", "pinNumber": "A", "pinName": "A", "netName": "S1_N4"}|
+{"type": "PAD_NET", "ticket": 43, "id": "0000000000000831"}||{"componentId": "0000000000000006", "pinNumber": "K", "pinName": "K", "netName": "S1_N5"}|
+{"type": "COMPONENT", "ticket": 44, "id": "0000000000000007"}||{"partId": "SYNTH-HP-LED.1", "x": 46, "y": 10, "rotation": 0}|
+{"type": "ATTR", "ticket": 45, "id": "0000000000000458"}||{"parentId": "0000000000000007", "key": "Designator", "value": "LED16"}|
+{"type": "ATTR", "ticket": 46, "id": "0000000000000459"}||{"parentId": "0000000000000007", "key": "Manufacturer Part", "value": "SYNTH-HP-LED"}|
+{"type": "ATTR", "ticket": 47, "id": "000000000000045a"}||{"parentId": "0000000000000007", "key": "Vf", "value": "3.2"}|
+{"type": "ATTR", "ticket": 48, "id": "000000000000045b"}||{"parentId": "0000000000000007", "key": "If_max", "value": "350mA"}|
+{"type": "PAD_NET", "ticket": 49, "id": "0000000000000840"}||{"componentId": "0000000000000007", "pinNumber": "A", "pinName": "A", "netName": "S1_N5"}|
+{"type": "PAD_NET", "ticket": 50, "id": "0000000000000841"}||{"componentId": "0000000000000007", "pinNumber": "K", "pinName": "K", "netName": "GND"}|
+{"type": "COMPONENT", "ticket": 51, "id": "0000000000000008"}||{"partId": "10.1", "x": 10, "y": 20, "rotation": 0}|
+{"type": "ATTR", "ticket": 52, "id": "0000000000000468"}||{"parentId": "0000000000000008", "key": "Designator", "value": "R20"}|
+{"type": "ATTR", "ticket": 53, "id": "0000000000000469"}||{"parentId": "0000000000000008", "key": "Manufacturer Part", "value": "10"}|
+{"type": "ATTR", "ticket": 54, "id": "000000000000046a"}||{"parentId": "0000000000000008", "key": "Value", "value": "10"}|
+{"type": "ATTR", "ticket": 55, "id": "000000000000046b"}||{"parentId": "0000000000000008", "key": "Power", "value": "2W"}|
+{"type": "PAD_NET", "ticket": 56, "id": "0000000000000850"}||{"componentId": "0000000000000008", "pinNumber": "1", "pinName": "1", "netName": "VCC"}|
+{"type": "PAD_NET", "ticket": 57, "id": "0000000000000851"}||{"componentId": "0000000000000008", "pinNumber": "2", "pinName": "2", "netName": "S2_A"}|
+{"type": "COMPONENT", "ticket": 58, "id": "0000000000000009"}||{"partId": "SYNTH-HP-LED.1", "x": 16, "y": 20, "rotation": 0}|
+{"type": "ATTR", "ticket": 59, "id": "0000000000000478"}||{"parentId": "0000000000000009", "key": "Designator", "value": "LED21"}|
+{"type": "ATTR", "ticket": 60, "id": "0000000000000479"}||{"parentId": "0000000000000009", "key": "Manufacturer Part", "value": "SYNTH-HP-LED"}|
+{"type": "ATTR", "ticket": 61, "id": "000000000000047a"}||{"parentId": "0000000000000009", "key": "Vf", "value": "3.2"}|
+{"type": "ATTR", "ticket": 62, "id": "000000000000047b"}||{"parentId": "0000000000000009", "key": "If_max", "value": "350mA"}|
+{"type": "PAD_NET", "ticket": 63, "id": "0000000000000860"}||{"componentId": "0000000000000009", "pinNumber": "A", "pinName": "A", "netName": "S2_A"}|
+{"type": "PAD_NET", "ticket": 64, "id": "0000000000000861"}||{"componentId": "0000000000000009", "pinNumber": "K", "pinName": "K", "netName": "S2_N1"}|
+{"type": "COMPONENT", "ticket": 65, "id": "000000000000000a"}||{"partId": "SYNTH-HP-LED.1", "x": 22, "y": 20, "rotation": 0}|
+{"type": "ATTR", "ticket": 66, "id": "0000000000000488"}||{"parentId": "000000000000000a", "key": "Designator", "value": "LED22"}|
+{"type": "ATTR", "ticket": 67, "id": "0000000000000489"}||{"parentId": "000000000000000a", "key": "Manufacturer Part", "value": "SYNTH-HP-LED"}|
+{"type": "ATTR", "ticket": 68, "id": "000000000000048a"}||{"parentId": "000000000000000a", "key": "Vf", "value": "3.2"}|
+{"type": "ATTR", "ticket": 69, "id": "000000000000048b"}||{"parentId": "000000000000000a", "key": "If_max", "value": "350mA"}|
+{"type": "PAD_NET", "ticket": 70, "id": "0000000000000870"}||{"componentId": "000000000000000a", "pinNumber": "A", "pinName": "A", "netName": "S2_N1"}|
+{"type": "PAD_NET", "ticket": 71, "id": "0000000000000871"}||{"componentId": "000000000000000a", "pinNumber": "K", "pinName": "K", "netName": "S2_N2"}|
+{"type": "COMPONENT", "ticket": 72, "id": "000000000000000b"}||{"partId": "SYNTH-HP-LED.1", "x": 28, "y": 20, "rotation": 0}|
+{"type": "ATTR", "ticket": 73, "id": "0000000000000498"}||{"parentId": "000000000000000b", "key": "Designator", "value": "LED23"}|
+{"type": "ATTR", "ticket": 74, "id": "0000000000000499"}||{"parentId": "000000000000000b", "key": "Manufacturer Part", "value": "SYNTH-HP-LED"}|
+{"type": "ATTR", "ticket": 75, "id": "000000000000049a"}||{"parentId": "000000000000000b", "key": "Vf", "value": "3.2"}|
+{"type": "ATTR", "ticket": 76, "id": "000000000000049b"}||{"parentId": "000000000000000b", "key": "If_max", "value": "350mA"}|
+{"type": "PAD_NET", "ticket": 77, "id": "0000000000000880"}||{"componentId": "000000000000000b", "pinNumber": "A", "pinName": "A", "netName": "S2_N2"}|
+{"type": "PAD_NET", "ticket": 78, "id": "0000000000000881"}||{"componentId": "000000000000000b", "pinNumber": "K", "pinName": "K", "netName": "S2_N3"}|
+{"type": "COMPONENT", "ticket": 79, "id": "000000000000000c"}||{"partId": "SYNTH-HP-LED.1", "x": 34, "y": 20, "rotation": 0}|
+{"type": "ATTR", "ticket": 80, "id": "00000000000004a8"}||{"parentId": "000000000000000c", "key": "Designator", "value": "LED24"}|
+{"type": "ATTR", "ticket": 81, "id": "00000000000004a9"}||{"parentId": "000000000000000c", "key": "Manufacturer Part", "value": "SYNTH-HP-LED"}|
+{"type": "ATTR", "ticket": 82, "id": "00000000000004aa"}||{"parentId": "000000000000000c", "key": "Vf", "value": "3.2"}|
+{"type": "ATTR", "ticket": 83, "id": "00000000000004ab"}||{"parentId": "000000000000000c", "key": "If_max", "value": "350mA"}|
+{"type": "PAD_NET", "ticket": 84, "id": "0000000000000890"}||{"componentId": "000000000000000c", "pinNumber": "A", "pinName": "A", "netName": "S2_N3"}|
+{"type": "PAD_NET", "ticket": 85, "id": "0000000000000891"}||{"componentId": "000000000000000c", "pinNumber": "K", "pinName": "K", "netName": "S2_N4"}|
+{"type": "COMPONENT", "ticket": 86, "id": "000000000000000d"}||{"partId": "SYNTH-HP-LED.1", "x": 40, "y": 20, "rotation": 0}|
+{"type": "ATTR", "ticket": 87, "id": "00000000000004b8"}||{"parentId": "000000000000000d", "key": "Designator", "value": "LED25"}|
+{"type": "ATTR", "ticket": 88, "id": "00000000000004b9"}||{"parentId": "000000000000000d", "key": "Manufacturer Part", "value": "SYNTH-HP-LED"}|
+{"type": "ATTR", "ticket": 89, "id": "00000000000004ba"}||{"parentId": "000000000000000d", "key": "Vf", "value": "3.2"}|
+{"type": "ATTR", "ticket": 90, "id": "00000000000004bb"}||{"parentId": "000000000000000d", "key": "If_max", "value": "350mA"}|
+{"type": "PAD_NET", "ticket": 91, "id": "00000000000008a0"}||{"componentId": "000000000000000d", "pinNumber": "A", "pinName": "A", "netName": "S2_N4"}|
+{"type": "PAD_NET", "ticket": 92, "id": "00000000000008a1"}||{"componentId": "000000000000000d", "pinNumber": "K", "pinName": "K", "netName": "S2_N5"}|
+{"type": "COMPONENT", "ticket": 93, "id": "000000000000000e"}||{"partId": "SYNTH-HP-LED.1", "x": 46, "y": 20, "rotation": 0}|
+{"type": "ATTR", "ticket": 94, "id": "00000000000004c8"}||{"parentId": "000000000000000e", "key": "Designator", "value": "LED26"}|
+{"type": "ATTR", "ticket": 95, "id": "00000000000004c9"}||{"parentId": "000000000000000e", "key": "Manufacturer Part", "value": "SYNTH-HP-LED"}|
+{"type": "ATTR", "ticket": 96, "id": "00000000000004ca"}||{"parentId": "000000000000000e", "key": "Vf", "value": "3.2"}|
+{"type": "ATTR", "ticket": 97, "id": "00000000000004cb"}||{"parentId": "000000000000000e", "key": "If_max", "value": "350mA"}|
+{"type": "PAD_NET", "ticket": 98, "id": "00000000000008b0"}||{"componentId": "000000000000000e", "pinNumber": "A", "pinName": "A", "netName": "S2_N5"}|
+{"type": "PAD_NET", "ticket": 99, "id": "00000000000008b1"}||{"componentId": "000000000000000e", "pinNumber": "K", "pinName": "K", "netName": "GND"}|
+{"type": "COMPONENT", "ticket": 100, "id": "000000000000000f"}||{"partId": "18.1", "x": 10, "y": 30, "rotation": 0}|
+{"type": "ATTR", "ticket": 101, "id": "00000000000004d8"}||{"parentId": "000000000000000f", "key": "Designator", "value": "R30"}|
+{"type": "ATTR", "ticket": 102, "id": "00000000000004d9"}||{"parentId": "000000000000000f", "key": "Manufacturer Part", "value": "18"}|
+{"type": "ATTR", "ticket": 103, "id": "00000000000004da"}||{"parentId": "000000000000000f", "key": "Value", "value": "18"}|
+{"type": "ATTR", "ticket": 104, "id": "00000000000004db"}||{"parentId": "000000000000000f", "key": "Power", "value": "3W"}|
+{"type": "PAD_NET", "ticket": 105, "id": "00000000000008c0"}||{"componentId": "000000000000000f", "pinNumber": "1", "pinName": "1", "netName": "VCC"}|
+{"type": "PAD_NET", "ticket": 106, "id": "00000000000008c1"}||{"componentId": "000000000000000f", "pinNumber": "2", "pinName": "2", "netName": "S3_A"}|
+{"type": "COMPONENT", "ticket": 107, "id": "0000000000000010"}||{"partId": "SYNTH-HP-LED.1", "x": 16, "y": 30, "rotation": 0}|
+{"type": "ATTR", "ticket": 108, "id": "00000000000004e8"}||{"parentId": "0000000000000010", "key": "Designator", "value": "LED31"}|
+{"type": "ATTR", "ticket": 109, "id": "00000000000004e9"}||{"parentId": "0000000000000010", "key": "Manufacturer Part", "value": "SYNTH-HP-LED"}|
+{"type": "ATTR", "ticket": 110, "id": "00000000000004ea"}||{"parentId": "0000000000000010", "key": "Vf", "value": "3.2"}|
+{"type": "ATTR", "ticket": 111, "id": "00000000000004eb"}||{"parentId": "0000000000000010", "key": "If_max", "value": "350mA"}|
+{"type": "PAD_NET", "ticket": 112, "id": "00000000000008d0"}||{"componentId": "0000000000000010", "pinNumber": "A", "pinName": "A", "netName": "S3_A"}|
+{"type": "PAD_NET", "ticket": 113, "id": "00000000000008d1"}||{"componentId": "0000000000000010", "pinNumber": "K", "pinName": "K", "netName": "S3_N1"}|
+{"type": "COMPONENT", "ticket": 114, "id": "0000000000000011"}||{"partId": "SYNTH-HP-LED.1", "x": 22, "y": 30, "rotation": 0}|
+{"type": "ATTR", "ticket": 115, "id": "00000000000004f8"}||{"parentId": "0000000000000011", "key": "Designator", "value": "LED32"}|
+{"type": "ATTR", "ticket": 116, "id": "00000000000004f9"}||{"parentId": "0000000000000011", "key": "Manufacturer Part", "value": "SYNTH-HP-LED"}|
+{"type": "ATTR", "ticket": 117, "id": "00000000000004fa"}||{"parentId": "0000000000000011", "key": "Vf", "value": "3.2"}|
+{"type": "ATTR", "ticket": 118, "id": "00000000000004fb"}||{"parentId": "0000000000000011", "key": "If_max", "value": "350mA"}|
+{"type": "PAD_NET", "ticket": 119, "id": "00000000000008e0"}||{"componentId": "0000000000000011", "pinNumber": "A", "pinName": "A", "netName": "S3_N1"}|
+{"type": "PAD_NET", "ticket": 120, "id": "00000000000008e1"}||{"componentId": "0000000000000011", "pinNumber": "K", "pinName": "K", "netName": "S3_N2"}|
+{"type": "COMPONENT", "ticket": 121, "id": "0000000000000012"}||{"partId": "SYNTH-HP-LED.1", "x": 28, "y": 30, "rotation": 0}|
+{"type": "ATTR", "ticket": 122, "id": "0000000000000508"}||{"parentId": "0000000000000012", "key": "Designator", "value": "LED33"}|
+{"type": "ATTR", "ticket": 123, "id": "0000000000000509"}||{"parentId": "0000000000000012", "key": "Manufacturer Part", "value": "SYNTH-HP-LED"}|
+{"type": "ATTR", "ticket": 124, "id": "000000000000050a"}||{"parentId": "0000000000000012", "key": "Vf", "value": "3.2"}|
+{"type": "ATTR", "ticket": 125, "id": "000000000000050b"}||{"parentId": "0000000000000012", "key": "If_max", "value": "350mA"}|
+{"type": "PAD_NET", "ticket": 126, "id": "00000000000008f0"}||{"componentId": "0000000000000012", "pinNumber": "A", "pinName": "A", "netName": "S3_N2"}|
+{"type": "PAD_NET", "ticket": 127, "id": "00000000000008f1"}||{"componentId": "0000000000000012", "pinNumber": "K", "pinName": "K", "netName": "S3_N3"}|
+{"type": "COMPONENT", "ticket": 128, "id": "0000000000000013"}||{"partId": "SYNTH-HP-LED.1", "x": 34, "y": 30, "rotation": 0}|
+{"type": "ATTR", "ticket": 129, "id": "0000000000000518"}||{"parentId": "0000000000000013", "key": "Designator", "value": "LED34"}|
+{"type": "ATTR", "ticket": 130, "id": "0000000000000519"}||{"parentId": "0000000000000013", "key": "Manufacturer Part", "value": "SYNTH-HP-LED"}|
+{"type": "ATTR", "ticket": 131, "id": "000000000000051a"}||{"parentId": "0000000000000013", "key": "Vf", "value": "3.2"}|
+{"type": "ATTR", "ticket": 132, "id": "000000000000051b"}||{"parentId": "0000000000000013", "key": "If_max", "value": "350mA"}|
+{"type": "PAD_NET", "ticket": 133, "id": "0000000000000900"}||{"componentId": "0000000000000013", "pinNumber": "A", "pinName": "A", "netName": "S3_N3"}|
+{"type": "PAD_NET", "ticket": 134, "id": "0000000000000901"}||{"componentId": "0000000000000013", "pinNumber": "K", "pinName": "K", "netName": "S3_N4"}|
+{"type": "COMPONENT", "ticket": 135, "id": "0000000000000014"}||{"partId": "SYNTH-HP-LED.1", "x": 40, "y": 30, "rotation": 0}|
+{"type": "ATTR", "ticket": 136, "id": "0000000000000528"}||{"parentId": "0000000000000014", "key": "Designator", "value": "LED35"}|
+{"type": "ATTR", "ticket": 137, "id": "0000000000000529"}||{"parentId": "0000000000000014", "key": "Manufacturer Part", "value": "SYNTH-HP-LED"}|
+{"type": "ATTR", "ticket": 138, "id": "000000000000052a"}||{"parentId": "0000000000000014", "key": "Vf", "value": "3.2"}|
+{"type": "ATTR", "ticket": 139, "id": "000000000000052b"}||{"parentId": "0000000000000014", "key": "If_max", "value": "350mA"}|
+{"type": "PAD_NET", "ticket": 140, "id": "0000000000000910"}||{"componentId": "0000000000000014", "pinNumber": "A", "pinName": "A", "netName": "S3_N4"}|
+{"type": "PAD_NET", "ticket": 141, "id": "0000000000000911"}||{"componentId": "0000000000000014", "pinNumber": "K", "pinName": "K", "netName": "S3_N5"}|
+{"type": "COMPONENT", "ticket": 142, "id": "0000000000000015"}||{"partId": "SYNTH-HP-LED.1", "x": 46, "y": 30, "rotation": 0}|
+{"type": "ATTR", "ticket": 143, "id": "0000000000000538"}||{"parentId": "0000000000000015", "key": "Designator", "value": "LED36"}|
+{"type": "ATTR", "ticket": 144, "id": "0000000000000539"}||{"parentId": "0000000000000015", "key": "Manufacturer Part", "value": "SYNTH-HP-LED"}|
+{"type": "ATTR", "ticket": 145, "id": "000000000000053a"}||{"parentId": "0000000000000015", "key": "Vf", "value": "3.2"}|
+{"type": "ATTR", "ticket": 146, "id": "000000000000053b"}||{"parentId": "0000000000000015", "key": "If_max", "value": "350mA"}|
+{"type": "PAD_NET", "ticket": 147, "id": "0000000000000920"}||{"componentId": "0000000000000015", "pinNumber": "A", "pinName": "A", "netName": "S3_N5"}|
+{"type": "PAD_NET", "ticket": 148, "id": "0000000000000921"}||{"componentId": "0000000000000015", "pinNumber": "K", "pinName": "K", "netName": "LED_RET"}|
+{"type": "COMPONENT", "ticket": 149, "id": "0000000000000016"}||{"partId": "0.1.1", "x": 16, "y": 40, "rotation": 0}|
+{"type": "ATTR", "ticket": 150, "id": "0000000000000548"}||{"parentId": "0000000000000016", "key": "Designator", "value": "RCS1"}|
+{"type": "ATTR", "ticket": 151, "id": "0000000000000549"}||{"parentId": "0000000000000016", "key": "Manufacturer Part", "value": "0.1"}|
+{"type": "ATTR", "ticket": 152, "id": "000000000000054a"}||{"parentId": "0000000000000016", "key": "Value", "value": "0.1"}|
+{"type": "ATTR", "ticket": 153, "id": "000000000000054b"}||{"parentId": "0000000000000016", "key": "Power", "value": "0.25W"}|
+{"type": "PAD_NET", "ticket": 154, "id": "0000000000000930"}||{"componentId": "0000000000000016", "pinNumber": "1", "pinName": "1", "netName": "LED_RET"}|
+{"type": "PAD_NET", "ticket": 155, "id": "0000000000000931"}||{"componentId": "0000000000000016", "pinNumber": "2", "pinName": "2", "netName": "GND"}|
+{"type": "COMPONENT", "ticket": 156, "id": "0000000000000017"}||{"partId": "SYNTH-LED-DRIVER.1", "x": 10, "y": 40, "rotation": 0}|
+{"type": "ATTR", "ticket": 157, "id": "0000000000000558"}||{"parentId": "0000000000000017", "key": "Designator", "value": "U1"}|
+{"type": "ATTR", "ticket": 158, "id": "0000000000000559"}||{"parentId": "0000000000000017", "key": "Manufacturer Part", "value": "SYNTH-LED-DRIVER"}|
+{"type": "PAD_NET", "ticket": 159, "id": "0000000000000940"}||{"componentId": "0000000000000017", "pinNumber": "CS_P", "pinName": "CS_P", "netName": "LED_RET"}|
+{"type": "PAD_NET", "ticket": 160, "id": "0000000000000941"}||{"componentId": "0000000000000017", "pinNumber": "CS_N", "pinName": "CS_N", "netName": "GND"}|
+{"type": "PAD_NET", "ticket": 161, "id": "0000000000000942"}||{"componentId": "0000000000000017", "pinNumber": "VCC", "pinName": "VCC", "netName": "VCC"}|
+{"type": "PAD_NET", "ticket": 162, "id": "0000000000000943"}||{"componentId": "0000000000000017", "pinNumber": "GND", "pinName": "GND", "netName": "GND"}|
+{"type": "COMPONENT", "ticket": 163, "id": "0000000000000018"}||{"partId": "100uF.1", "x": 6, "y": 40, "rotation": 0}|
+{"type": "ATTR", "ticket": 164, "id": "0000000000000568"}||{"parentId": "0000000000000018", "key": "Designator", "value": "C1"}|
+{"type": "ATTR", "ticket": 165, "id": "0000000000000569"}||{"parentId": "0000000000000018", "key": "Manufacturer Part", "value": "100uF"}|
+{"type": "ATTR", "ticket": 166, "id": "000000000000056a"}||{"parentId": "0000000000000018", "key": "Value", "value": "100uF"}|
+{"type": "PAD_NET", "ticket": 167, "id": "0000000000000950"}||{"componentId": "0000000000000018", "pinNumber": "1", "pinName": "1", "netName": "VCC"}|
+{"type": "PAD_NET", "ticket": 168, "id": "0000000000000951"}||{"componentId": "0000000000000018", "pinNumber": "2", "pinName": "2", "netName": "GND"}|
+{"type": "COMPONENT", "ticket": 169, "id": "0000000000000019"}||{"partId": "100nF.1", "x": 12, "y": 42, "rotation": 0}|
+{"type": "ATTR", "ticket": 170, "id": "0000000000000578"}||{"parentId": "0000000000000019", "key": "Designator", "value": "C2"}|
+{"type": "ATTR", "ticket": 171, "id": "0000000000000579"}||{"parentId": "0000000000000019", "key": "Manufacturer Part", "value": "100nF"}|
+{"type": "ATTR", "ticket": 172, "id": "000000000000057a"}||{"parentId": "0000000000000019", "key": "Value", "value": "100nF"}|
+{"type": "PAD_NET", "ticket": 173, "id": "0000000000000960"}||{"componentId": "0000000000000019", "pinNumber": "1", "pinName": "1", "netName": "VCC"}|
+{"type": "PAD_NET", "ticket": 174, "id": "0000000000000961"}||{"componentId": "0000000000000019", "pinNumber": "2", "pinName": "2", "netName": "GND"}|

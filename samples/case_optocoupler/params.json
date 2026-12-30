@@ -1,0 +1,10 @@
+{
+ "supply_voltage_v": 3.3,
+ "target_current_a": 0.35,
+ "sense_voltage_v": 0.035,
+ "max_dist_mm": 5.0,
+ "max_hiz_trace_mm": 5.0,
+ "max_pd_opamp_dist_mm": 10.0,
+ "coord_unit": "mm",
+ "voltage_v": 400
+}
