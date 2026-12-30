@@ -1,0 +1,23 @@
+{
+  "conclusion": {
+    "score": 100,
+    "status": "pass",
+    "summary": "共跑 8 条规则：error 0、warning 0、info 0。"
+  },
+  "parameters": [
+    {
+      "name": "rules_loaded",
+      "status": "ok",
+      "unit": "count",
+      "value": 8
+    },
+    {
+      "name": "components",
+      "status": "ok",
+      "unit": "count",
+      "value": 10
+    }
+  ],
+  "suggestions": [],
+  "warnings": []
+}

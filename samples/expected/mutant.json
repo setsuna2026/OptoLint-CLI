@@ -1,0 +1,38 @@
+{
+  "conclusion": {
+    "score": 60,
+    "status": "fail",
+    "summary": "共跑 8 条规则：error 2、warning 0、info 0。"
+  },
+  "parameters": [
+    {
+      "name": "rules_loaded",
+      "status": "ok",
+      "unit": "count",
+      "value": 8
+    },
+    {
+      "name": "components",
+      "status": "ok",
+      "unit": "count",
+      "value": 10
+    }
+  ],
+  "suggestions": [],
+  "warnings": [
+    {
+      "code": "LED_CURRENT_OVER",
+      "level": "error",
+      "message": "LED串LED1电流600.0mA超额定20.0mA",
+      "net": "GND",
+      "refdes": "LED1"
+    },
+    {
+      "code": "RESISTOR_POWER_OVER_DERATING",
+      "level": "error",
+      "message": "限流电阻功耗1800mW超工程阈值允许125mW(额定250mW×50%;默认50%非通用标准,EEE-INST-002贴片膜电阻0.6仅≤T1)",
+      "net": "LED_A",
+      "refdes": "R2"
+    }
+  ]
+}

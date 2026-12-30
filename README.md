@@ -1,5 +1,9 @@
 # OptoLint-CLI：嘉立创EDA 光电前端确定性签核与计算工具
 
+<!-- CI 徽章占位：仓库公开到 GitHub 后，把 OWNER/REPO 换成真实账号/仓库名即生效。
+     工作流见 .github/workflows/ci.yml（push 时 Python 3.11/3.12 矩阵跑 pytest + check_loc）。 -->
+[![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
+
 > 版本：v0.2（开发中，核心层已落地）
 >
 > 参赛话题：#嘉立创EDA AI生态热身赛
@@ -33,7 +37,7 @@ OptoLint-CLI 面向光电前端电路（光电二极管 + 跨阻放大器 TIA、
 
 | 层级 | 目标 | 路径 | 复现命令 | 实测结果 |
 |---|---|---|---|---|
-| 核心 60% | 物理核 + 8 规则 + .eprj3 直读，离线可复跑 | `core/`、`rules/`、`parser/`、`lint/` | `python3 -m pytest tests/ -q` | **160 passed**（2026-12-30 实测） |
+| 核心 60% | 物理核 + 8 规则 + .eprj3 直读，离线可复跑 | `core/`、`rules/`、`parser/`、`lint/` | `python3 -m pytest tests/ -q` | **175 passed**（2026-12-30 实测） |
 | 核心 60% | 单文件 ≤60 逻辑行门禁 | `scripts/check_loc.py` | `python3 scripts/check_loc.py` | 全仓 OK，EXIT=0 |
 | 核心 60% | CLI 计算：Cin=10pF、GBW=100MHz、增益 10kΩ 的 TIA | `cli/optolint.py` | 见下方 calc 示例 | Rf=10000Ω、Cf=1.777pF、f-3dB=11.62MHz、相位裕度 65.5°，EXIT=0 |
 | 核心 60% | .eprj3 合成样本解析（真实样本核对规划中） | `parser/eprj3_loader.py`、`samples/synth_tia/` | `python3 parser/eprj3_loader.py samples/synth_tia` | 输出 U1/D1/R1 位号型号坐标，坏行计数 1 |
@@ -64,8 +68,8 @@ python3 scripts/check_loc.py
 
 ## 测试说明
 
-- `tests/` 共 25 个测试文件、160 个用例，覆盖物理核解析解对比（误差 ≤1%）、8 条规则好/坏对照（好板零误报、坏板全检出）、解析器、CLI、Schema 与 runner 容错；
-- 运行：`python3 -m pytest tests/ -q`，预期 `160 passed`；
+- `tests/` 共 29 个测试文件、175 个用例，覆盖物理核解析解对比（误差 ≤1%）、8 条规则好/坏对照（好板零误报、坏板全检出）、解析器、CLI、Schema 与 runner 容错；
+- 运行：`python3 -m pytest tests/ -q`，预期 `175 passed`；
 - `samples/synth_tia/` 是明确标注的合成样本，不得当真实工程提交；真实工程样本核对在规划中。
 
 ## 现有限制

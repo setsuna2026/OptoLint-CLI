@@ -1,0 +1,99 @@
+{
+  "conclusion": {
+    "score": 0,
+    "status": "fail",
+    "summary": "共跑 8 条规则：error 7、warning 4、info 0。"
+  },
+  "parameters": [
+    {
+      "name": "rules_loaded",
+      "status": "ok",
+      "unit": "count",
+      "value": 8
+    },
+    {
+      "name": "components",
+      "status": "ok",
+      "unit": "count",
+      "value": 11
+    }
+  ],
+  "suggestions": [],
+  "warnings": [
+    {
+      "code": "CS_VALUE_MISMATCH",
+      "level": "error",
+      "message": "阻值1Ω与目标电流所需0.1Ω偏差900.0%(容差5%),实际电流偏离目标约90.0%",
+      "refdes": "RCS1"
+    },
+    {
+      "code": "DECOUPLE_FAR",
+      "level": "error",
+      "message": "退耦电容 C1 距最近电源引脚 U1(VCC_3V3) 21.21mm > 5.00mm，请移近电源引脚",
+      "net": "VCC_3V3",
+      "refdes": "C1"
+    },
+    {
+      "code": "NO_GUARD_RING",
+      "level": "warning",
+      "message": "高阻节点 TIA_IN 未见保护环(guard ring),漏电流/表面污染易引入误差,建议以同电位保护环包围输入引脚与走线",
+      "net": "TIA_IN",
+      "refdes": "R1"
+    },
+    {
+      "code": "NO_GUARD_RING",
+      "level": "warning",
+      "message": "高阻节点 TIA_INP 未见保护环(guard ring),漏电流/表面污染易引入误差,建议以同电位保护环包围输入引脚与走线",
+      "net": "TIA_INP",
+      "refdes": "D1"
+    },
+    {
+      "code": "HV_CLEARANCE",
+      "level": "error",
+      "message": "OP1(高压/光耦侧)与R3(低压侧)间距约2.00mm<默认工程估算间距(非IEC 60664认证爬电值)5.00mm,请拉开布局或开槽并按适用安规复核",
+      "net": "HV_GND",
+      "refdes": "OP1"
+    },
+    {
+      "code": "KEEPOUT_COMPONENT",
+      "level": "error",
+      "message": "元件 R9 位于光窗 Keepout 区内(12,10)，会遮挡光路，请移出",
+      "refdes": "R9"
+    },
+    {
+      "code": "LED_CURRENT_OVER",
+      "level": "error",
+      "message": "LED串LED1电流600.0mA超额定20.0mA",
+      "net": "GND",
+      "refdes": "LED1"
+    },
+    {
+      "code": "RESISTOR_POWER_OVER_DERATING",
+      "level": "error",
+      "message": "限流电阻功耗1800mW超工程阈值允许125mW(额定250mW×50%;默认50%非通用标准,EEE-INST-002贴片膜电阻0.6仅≤T1)",
+      "net": "LED_A",
+      "refdes": "R2"
+    },
+    {
+      "code": "PD_OPAMP_DIST_EXCEEDED",
+      "level": "warning",
+      "message": "PD D1 与运放 U1 间距 20.1mm 超过上限 10.0mm,高阻走线过长易拾噪/增寄生电容,建议 PD 紧贴运放输入端布局",
+      "net": "TIA_INP",
+      "refdes": "D1"
+    },
+    {
+      "code": "TIA_PD_ON_NONINVERTING",
+      "level": "error",
+      "message": "光电二极管 D1 接运放 U1 同相端，应接反相求和节点 TIA_IN",
+      "net": "TIA_INP",
+      "refdes": "D1"
+    },
+    {
+      "code": "TIA_HIZ_TRACE_TOO_LONG",
+      "level": "warning",
+      "message": "高阻求和节点 TIA_IN 走线 18mm 超上限 5mm，易拾噪/增寄生电容",
+      "net": "TIA_IN",
+      "refdes": "U1"
+    }
+  ]
+}
