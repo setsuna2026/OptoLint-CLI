@@ -43,6 +43,8 @@ OptoLint-CLI 面向光电前端电路（光电二极管 + 跨阻放大器 TIA、
 
 已接通：双自建板 [REAL_ENGINE_SELF_BUILT] 签核（板文件已入仓 `samples/real_eprj3/`，含 `REAL_SAMPLES_MANIFEST.json`）、5 板公开真板盲测、多模型计入 4 家、一键复现 `bash scripts/demo_e2e.sh`（默认读仓内双板，`OPTO_BOARD`/`NORMAL_BOARD` 环境变量可覆盖，全新 clone 无需仓外数据）。
 
+真实样本逐板来源/许可/lint 与计数口径见 [docs/真实样本清单.md](docs/真实样本清单.md)（自建 2 块已入仓、第三方 8 块引用式归档未入仓）。
+
 规划中：新盲测板复核 FP（现为同金标集样本内 TP7/FP0）、多模型继续扩家、演示视频真人旁白正式版（无声字幕合规版 175s 已备，未发布）。
 
 竞品对照（可验证维度，不贬低对方）：pd64-easyeda-agent 为 AI Agent 赛道单板重构、强依赖桌面端；agent-eda-flow 为工具生态全链路画板+通用签核；eprj3-audit 偏制造 DFM/阻抗/语义 Diff。OptoLint 差异只在：工具生态赛道、零桌面只读 .eprj3、光电 8 规则+物理四核、只读 patch。对方覆盖面与实板基线强于本工具，详见内部对照表（WO-N15）。
