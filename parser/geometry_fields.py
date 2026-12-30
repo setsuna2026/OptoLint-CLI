@@ -1,4 +1,4 @@
-"""安全读取坐标；命令路径及坏点整体跳过，避免跨坏点拼接几何。"""
+"""安全读取坐标；解析 R/L/ARC 命令路径与 ploys/pourFill 字段，坏点整体跳过。"""
 import math
 
 
@@ -14,17 +14,64 @@ def number(value):
     return value if type(value) is int else result
 
 
+def _nums(values):
+    out = [number(v) for v in values]
+    return None if None in out else out
+
+
+def _command(raw):
+    """命令路径→点列：R/ELLIPSE 矩形、L 直线段、ARC 只取终点（弦近似）。"""
+    if isinstance(raw, (list, tuple)) and len(raw) == 1 and isinstance(raw[0], (list, tuple)):
+        raw = raw[0]  # POUR/ploys 的 [[\"R\",...]] 嵌套一层
+    if not isinstance(raw, (list, tuple)) or not raw: return None
+    if isinstance(raw[0], str):
+        cmd, args = raw[0].upper(), _nums(raw[1:])
+        if args is None: return None
+        if cmd in ("R", "RECT", "ELLIPSE") and len(args) >= 4:
+            x1, y1, x2, y2 = args[:4]
+            return [(x1, y1), (x2, y1), (x2, y2), (x1, y2)]
+        if cmd == "CIRCLE" and len(args) >= 3:
+            cx, cy, r = args[:3]
+            return [(cx - r, cy - r), (cx + r, cy - r), (cx + r, cy + r), (cx - r, cy + r)]
+        return None
+    # 扁平路径 [x,y,\"L\",x,y,...,\"ARC\",角度,x,y]（pourFill.path）
+    out, i = [], 0
+    while i < len(raw):
+        token = raw[i]
+        if isinstance(token, str):
+            cmd = token.upper(); i += 1
+            if cmd == "ARC": i += 1  # 跳过圆心角，只取终点
+            elif cmd not in ("L", "M"): return None
+            continue
+        pair = _nums(raw[i:i + 2])
+        if pair is None or len(pair) < 2: return None
+        out.append(tuple(pair)); i += 2
+    return out or None
+
+
 def points(payload):
-    raw = get(payload, "points", "polygon", "vertices", "path")
+    raw = get(payload, "points", "polygon", "vertices", "path", "ploys")
+    if raw is None and isinstance(payload.get("pourFill"), list):
+        fills = [f for f in payload["pourFill"] if isinstance(f, dict) and f.get("path")]
+        fill = next((f for f in fills if f.get("fill")), fills[0] if fills else None)
+        paths = fill["path"] if fill else []
+        raw = paths[0] if paths and isinstance(paths[0], (list, tuple)) else paths
     if raw is None or raw == []:
         raw = [[get(payload, "x1", "startX"), get(payload, "y1", "startY")],
                [get(payload, "x2", "endX"), get(payload, "y2", "endY")]]
     if not isinstance(raw, (list, tuple)): return []
+    cmd = _command(raw)
+    if cmd is not None:
+        matrix = _nums(payload["matrix"]) if isinstance(payload.get("matrix"), (list, tuple)) else None
+        if matrix and len(matrix) == 6:  # ploys 局部坐标 + [sx,0,tx,0,sy,ty]
+            sx, _, tx, _, sy, ty = matrix
+            cmd = [(x * sx + tx, y * sy + ty) for x, y in cmd]
+        return cmd
     out = []
     for point in raw:
         if isinstance(point, dict): pair = (point.get("x"), point.get("y"))
         elif isinstance(point, (list, tuple)) and len(point) == 2: pair = point
-        else: return []  # R/CIRCLE/L/ARC 等命令数组不按点坐标解释
+        else: return []
         pair = tuple(number(value) for value in pair)
         if None in pair: return []
         out.append(pair)

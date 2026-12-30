@@ -46,7 +46,8 @@ def validate(root):
             if doc["records"] < MIN_RECORDS:
                 reasons.append(f"{doc['path']} records<30({doc['records']})")
     types = inspect_schema(root)["record_types"]
-    components, tracks = types.get("COMPONENT", 0), types.get("TRACK", 0)
+    components = types.get("COMPONENT", 0)  # 真走线type=LINE,合成用TRACK,只数epcb2
+    tracks = sum(inspect_schema(root / d["path"])["record_types"].get(k, 0) for d in pcb for k in ("LINE", "TRACK"))
     if components <= 0:
         reasons.append("components=0")
     if tracks < MIN_TRACKS:
