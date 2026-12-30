@@ -1,4 +1,4 @@
-"""WO-J34: 告警清单+元件表 -> 独立 .patch.json 修正建议，只读不改原工程。每条
+"""告警清单+元件表 -> 独立 .patch.json 修正建议，只读不改原工程。每条
 {refdes,field,current,suggested,reason,code,level[,net]}，current 实读不到为 null。"""
 import copy, json
 from datetime import datetime, timezone

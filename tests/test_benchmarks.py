@@ -1,4 +1,4 @@
-"""WO-J15R: good/bad/mutant 三套合成基准工程经 lint/runner 全规则签核。"""
+"""good/bad/mutant 三套合成基准工程经 lint/runner 全规则签核。"""
 import json, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]

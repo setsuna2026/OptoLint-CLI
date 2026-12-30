@@ -1,4 +1,4 @@
-"""WO-J13a: LED串电流/电阻降额规则好/坏检出率测试。"""
+"""LED串电流/电阻降额规则好/坏检出率测试。"""
 import sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]

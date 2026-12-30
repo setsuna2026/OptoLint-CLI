@@ -1,4 +1,4 @@
-"""WO-J14c: runner 汇总/容错测试。用 tmp 假规则模块，不依赖真实 rules/。"""
+"""runner 汇总/容错测试。用 tmp 假规则模块，不依赖真实 rules/。"""
 import json, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]

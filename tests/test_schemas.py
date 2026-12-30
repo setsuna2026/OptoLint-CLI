@@ -1,4 +1,4 @@
-"""WO-J07a: spec/report JSON Schema 正反例校验(每schema正2反2)。"""
+"""spec/report JSON Schema 正反例校验(每schema正2反2)。"""
 import copy, json
 from pathlib import Path
 

@@ -1,4 +1,4 @@
-"""WO-J48: 单文件 HTML 报告测试——SVG 内嵌、告警全列、无外部资源、转义。"""
+"""单文件 HTML 报告测试——SVG 内嵌、告警全列、无外部资源、转义。"""
 import sys
 from pathlib import Path
 

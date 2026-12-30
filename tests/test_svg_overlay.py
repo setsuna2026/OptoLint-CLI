@@ -1,4 +1,4 @@
-"""WO-J16R-a: SVG 高亮图测试——全部告警位号出现、XML 可解析。"""
+"""SVG 高亮图测试——全部告警位号出现、XML 可解析。"""
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path

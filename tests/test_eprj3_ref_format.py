@@ -1,4 +1,4 @@
-"""WO-J42: 按 MIT eprj3.js / Apache-2.0 format-skill 参考格式的解析测试。"""
+"""按 MIT eprj3.js / Apache-2.0 format-skill 参考格式的解析测试。"""
 import sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]

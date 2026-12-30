@@ -1,4 +1,4 @@
-"""WO-J14b: r_decouple / r_keepout 好坏例（坐标 mm）。"""
+"""r_decouple / r_keepout 好坏例（坐标 mm）。"""
 import sys
 from pathlib import Path
 

@@ -1,4 +1,4 @@
-"""WO-J35: 三套真实场景合成案例经 lint/runner 全 8 规则签核，断言精确告警集。"""
+"""三套真实场景合成案例经 lint/runner 全 8 规则签核，断言精确告警集。"""
 import json, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]

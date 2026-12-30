@@ -1,4 +1,4 @@
-"""WO-J54: CLI lint 工程加载。目录模式规范化为规则口径(元件pins回填+nets列表),
+"""CLI lint 工程加载。目录模式规范化为规则口径(元件pins回填+nets列表),
 同目录 params.json 自动读并经 lint/params_guard 校验，--params 显式指定优先。"""
 import json
 from pathlib import Path

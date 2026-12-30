@@ -1,4 +1,4 @@
-"""WO-J14a: 保护环/铺铜挖空 与 PD-运放间距 两规则好/坏测试。"""
+"""保护环/铺铜挖空 与 PD-运放间距 两规则好/坏测试。"""
 import sys
 from pathlib import Path
 

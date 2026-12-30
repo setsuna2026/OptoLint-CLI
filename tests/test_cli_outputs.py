@@ -1,4 +1,4 @@
-"""WO-J47: lint --svg/--patch 输出接通黑盒测试。"""
+"""lint --svg/--patch 输出接通黑盒测试。"""
 import json, subprocess, sys
 from pathlib import Path
 CLI = Path(__file__).resolve().parents[1] / "cli" / "optolint.py"

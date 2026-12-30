@@ -1,4 +1,4 @@
-"""WO-J34: .patch.json 修正建议测试——字段齐全、当前值实读、只读不改原工程。"""
+""".patch.json 修正建议测试——字段齐全、当前值实读、只读不改原工程。"""
 import copy, json, sys
 from pathlib import Path
 

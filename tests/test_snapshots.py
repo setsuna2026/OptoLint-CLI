@@ -1,4 +1,4 @@
-"""WO-J52: good/bad/mutant runner 输出快照，防规则改动悄悄漂移。
+"""good/bad/mutant runner 输出快照，防规则改动悄悄漂移。
 
 快照为 runner 实际输出（samples/expected/*.json），仅剔除每次变化的
 generated_at。规则有意变更时须重新生成快照并在提交说明中写明原因。

@@ -1,4 +1,4 @@
-"""WO-J14c: 动态加载 rules/r_*.py 的 check(project)/(components,nets,params)，汇总为 report.json 结构；单规则崩溃只记 error 不拖垮全场。"""
+"""动态加载 rules/r_*.py 的 check(project)/(components,nets,params)，汇总为 report.json 结构；单规则崩溃只记 error 不拖垮全场。"""
 import importlib.util, inspect, json, re, sys
 from datetime import datetime, timezone
 from pathlib import Path

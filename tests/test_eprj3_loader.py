@@ -1,4 +1,4 @@
-"""WO-J06a: eprj3_loader 解析/容错测试（合成样本，非真实工程）。"""
+"""eprj3_loader 解析/容错测试（合成样本，非真实工程）。"""
 import sys
 from pathlib import Path
 

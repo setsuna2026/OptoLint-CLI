@@ -1,4 +1,4 @@
-"""WO-J30: eprj3_loader 边界测试（ATTR 乱序/跨文件合并/坏 attrs/缺目录）。"""
+"""eprj3_loader 边界测试（ATTR 乱序/跨文件合并/坏 attrs/缺目录）。"""
 import sys
 from pathlib import Path
 

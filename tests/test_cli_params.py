@@ -1,4 +1,4 @@
-"""WO-J54: lint 目录模式自动读同目录 params.json(经 params_guard 校验)，--params 优先。"""
+"""lint 目录模式自动读同目录 params.json(经 params_guard 校验)，--params 优先。"""
 import collections, json, subprocess, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]

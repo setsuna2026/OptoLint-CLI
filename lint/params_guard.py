@@ -1,4 +1,4 @@
-# WO-J50: params.json 进 runner 前校验。坏参数只产结构化 errors/warnings，永不抛错；cleaned 只留合法已知键。
+# params.json 进 runner 前校验。坏参数只产结构化 errors/warnings，永不抛错；cleaned 只留合法已知键。
 import json, math
 from pathlib import Path
 # 数值键: (下限, 上限, 下限可取等)；范围按光电前端工程量级设，防单位填错的大数

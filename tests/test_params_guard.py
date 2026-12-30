@@ -1,4 +1,4 @@
-"""WO-J50: params_guard 校验测试。坏参数结构化报错不崩，cleaned 只留合法已知键。"""
+"""params_guard 校验测试。坏参数结构化报错不崩，cleaned 只留合法已知键。"""
 import json, math, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]

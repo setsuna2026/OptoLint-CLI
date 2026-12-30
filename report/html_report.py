@@ -1,4 +1,4 @@
-"""WO-J48: 告警清单 + SVG 内嵌的单文件 HTML 报告（无外部资源）。
+"""告警清单 + SVG 内嵌的单文件 HTML 报告（无外部资源）。
 
 做法对照 docs/参考对照表.md 第 7 节：借 InteractiveHtmlBom 的
 「位号 ↔ 图形」对应关系与 eprj3-audit 的缺陷坐标 HTML 思路，
