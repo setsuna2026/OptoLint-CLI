@@ -1,0 +1,69 @@
+{
+  "label": "[REAL_ENGINE_SELF_BUILT]",
+  "provenance": "Official EasyEDA Pro engine self-built boards (opto_tia_demo + normal_ldo_demo), copied in-repo 2026-12-31 so a fresh clone runs scripts/demo_e2e.sh without out-of-repo data. Not third-party blind-test boards.",
+  "ok": true,
+  "samples": [
+    {
+      "sample": "samples/real_eprj3/opto_tia_demo",
+      "verdict": "PASS",
+      "reasons": [],
+      "eprj3": [
+        {
+          "path": "opto-tia-demo-1798660062077.eprj3",
+          "bytes": 2503,
+          "sha256": "1cec6bcbbffed5199752a15c4bb81af2547366d0b2987ca45054b4216d01fd86"
+        }
+      ],
+      "format": "folder",
+      "esch2": [
+        {
+          "path": "sch/Schematic1/P1.esch2",
+          "bytes": 451672,
+          "records": 1313,
+          "sha256": "4c3a806353abacefc0be292210818231d0919f80a72d4578608f15c0182b4853"
+        }
+      ],
+      "epcb2": [
+        {
+          "path": "pcb/PCB2.epcb2",
+          "bytes": 257325,
+          "records": 934,
+          "sha256": "4a7ebbd0bf1ca7be5ba767ebd369eb3b1e955b269dc615037f3cb3890656942c"
+        }
+      ],
+      "components": 41,
+      "tracks": 36
+    },
+    {
+      "sample": "samples/real_eprj3/normal_ldo_demo",
+      "verdict": "PASS",
+      "reasons": [],
+      "eprj3": [
+        {
+          "path": "normal-ldo-demo-1798659881413.eprj3",
+          "bytes": 2497,
+          "sha256": "c6b1922c950cc296ddfd729e2123d920300dc81bc1671d5e2741a7ca5da45498"
+        }
+      ],
+      "format": "folder",
+      "esch2": [
+        {
+          "path": "sch/Schematic1/P1.esch2",
+          "bytes": 252163,
+          "records": 689,
+          "sha256": "1d6fd01a40bc9dd4e0378725ee722dc783326d28b0f370fa38e6f649c5bd10d0"
+        }
+      ],
+      "epcb2": [
+        {
+          "path": "pcb/PCB2.epcb2",
+          "bytes": 150416,
+          "records": 577,
+          "sha256": "56a0f616a523de8ba7df527ed12ff508b8c3a3bf1421fe25d4af2925361fe801"
+        }
+      ],
+      "components": 16,
+      "tracks": 26
+    }
+  ]
+}

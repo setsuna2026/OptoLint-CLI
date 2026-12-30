@@ -6,8 +6,8 @@
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="${1:-/tmp/optolint-demo}"
-OPTO_BOARD="${OPTO_BOARD:-$ROOT/../../data/real_eprj3/opto_tia_demo}"
-NORMAL_BOARD="${NORMAL_BOARD:-$ROOT/../../data/real_eprj3/normal_ldo_demo}"
+OPTO_BOARD="${OPTO_BOARD:-$ROOT/samples/real_eprj3/opto_tia_demo}"
+NORMAL_BOARD="${NORMAL_BOARD:-$ROOT/samples/real_eprj3/normal_ldo_demo}"
 PY="${PYTHON:-python3}"
 mkdir -p "$OUT"
 FAIL=0

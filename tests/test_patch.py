@@ -61,7 +61,15 @@ def test_hv_spacing_advice_requires_safety_review():
     from rules.r_hv_clearance import check
     comps = [{"refdes": "U1", "model": "PC817", "x": 0, "y": 0},
              {"refdes": "R1", "side": "lv", "x": 3, "y": 0}]
-    patch = build_patch(check(comps), comps)["patches"][0]
+    patch = build_patch(check(comps, [], {"min_clearance_mm": 5.0}), comps)["patches"][0]
     assert "近似" in patch["reason"] and "非爬电" in patch["reason"]
     assert "间距要求" in patch["suggested"] and "按适用安规复核" in patch["suggested"]
     assert "爬电要求" not in patch["suggested"]
+
+
+def test_object_id_and_coords_fallback_for_non_position_patch():
+    comps = [{"refdes": "U1", "id": "abc123", "x": 24.13, "y": -10.16}]
+    warns = [{"level": "warning", "code": "NO_GUARD_RING", "refdes": "U1", "message": "无保护环"}]
+    entry = build_patch(warns, comps)["patches"][0]
+    assert entry["object_id"] == "abc123"
+    assert entry["current"] == {"x_mm": 24.13, "y_mm": -10.16} == entry["position"]
