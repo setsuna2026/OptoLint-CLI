@@ -1,9 +1,7 @@
-"""从 .eprj3 记录提取网络几何：引脚-网络、走线长度、元件间距、铜皮占位。坐标单位假设：
-默认 PCB mil（1 mil=0.0254 mm），原理图 10 mil 传 unit_scale_mm=0.254；字段名容忍别名。"""
-import math
-from itertools import combinations
-from pathlib import Path
-from eprj3_loader import SOURCE_SUFFIXES, load_components, parse_record_line
+"""从 .eprj3 记录提取网络几何：引脚-网络、走线长度、元件间距、铜皮占位。坐标假设默认 PCB mil（1 mil=0.0254 mm），原理图 10 mil 传 unit_scale_mm=0.254；字段名容忍别名。"""
+import math; from itertools import combinations; from pathlib import Path
+try: from .eprj3_loader import SOURCE_SUFFIXES, load_components, parse_record_line
+except ImportError: from eprj3_loader import SOURCE_SUFFIXES, load_components, parse_record_line
 def _g(p, *keys): return next((p[k] for k in keys if p.get(k) is not None), None)
 def _pts(p):
     raw = _g(p, "points", "polygon", "vertices", "path") or []

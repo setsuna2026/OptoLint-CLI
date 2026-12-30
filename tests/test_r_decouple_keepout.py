@@ -34,6 +34,21 @@ def test_decouple_explicit_power_pin_and_threshold():
     assert alerts[0]["level"] == "warning"  # 6mm ≤ 2×3mm
 
 
+def test_decouple_feedback_and_coupling_caps_skipped():
+    comps = [{"refdes": "U1", "x": 0, "y": 0}, {"refdes": "C1", "x": 2, "y": 1},
+             {"refdes": "C2", "x": 40, "y": 0}, {"refdes": "C3", "x": 50, "y": 0}]
+    nets = {**NETS, "TIA_IN": [{"refdes": "U1"}, {"refdes": "C2"}],
+            "TIA_OUT": [{"refdes": "U1"}, {"refdes": "C2"}],
+            "SIG_IN": [{"refdes": "C3"}], "SIG_OUT": [{"refdes": "C3"}]}
+    assert decouple_check(comps, nets, {}) == []  # C2反馈/C3耦合不误报
+
+
+def test_decouple_power_cap_without_pin_still_info():
+    comps = [{"refdes": "U1"}, {"refdes": "C1", "x": 2, "y": 1}]
+    alerts = decouple_check(comps, NETS, {})
+    assert [a["code"] for a in alerts] == ["DECOUPLE_NO_POWER_PIN"]
+
+
 def test_keepout_good_outside_and_exempt():
     comps = [{"refdes": "R1", "x": 5, "y": 5}, {"refdes": "D1", "x": 15, "y": 15}]
     nets = [{"name": "SIG", "segments": [{"x1": 0, "y1": 0, "x2": 5, "y2": 5}]}]

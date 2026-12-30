@@ -55,3 +55,6 @@ def test_aliases_scale_override_and_degenerate_poly(tmp_path):
     assert r["copper_regions"][0]["area_mm2"] is None  # 点数不足不编面积
     empty = extract_net_geometry(tmp_path / "nope")
     assert empty["nets"] == {} and empty["component_spacing"] == []
+def test_package_import_from_repo_root():  # WO-J23: parser.net_geom 包导入不裸依赖
+    sys.path.insert(0, str(ROOT)); from parser.net_geom import extract_net_geometry as pkg_extract
+    assert "TIA_IN" in pkg_extract(SAMPLE)["nets"]

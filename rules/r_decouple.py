@@ -1,6 +1,7 @@
 """退耦电容距电源引脚过远检出（坐标mm）。check(components,nets,params)->list[{level,code,refdes,net,message}]。
 电容=位号C开头（decouple_caps可指定）；nets={网名:[引脚]}或[{name,pins}]，引脚{refdes,x?,y?}/(refdes,pin)/"U1.3"；
-电源网匹配VCC/VDD/3V3/5V等（power_nets覆盖）；power_pins=[{refdes,x,y,net?}]直给优先；max_dist_mm默认5.0。"""
+电源网匹配VCC/VDD/3V3/5V等（power_nets覆盖）；power_pins=[{refdes,x,y,net?}]直给优先；max_dist_mm默认5.0。
+只判接电源网的电容：已知所连网络且无一电源网者（反馈/耦合电容）跳过不报；decouple_caps明示者照判。"""
 import math, re
 _POWER = re.compile(r"(VCC|VDD|AVDD|DVDD|VBAT|VIN|3V3|5V|1V8|\+)", re.I)
 
@@ -26,10 +27,11 @@ def check(components, nets, params=None):
     pins, cap_nets = _pins(nets), {}
     for net, ref, _, _ in pins:
         cap_nets.setdefault(ref, set()).add(net)
+    is_power = lambda net: net in params["power_nets"] if params.get("power_nets") else bool(net and _POWER.search(str(net)))  # noqa: E731
     power = [(p.get("net"), p.get("refdes"), p["x"], p["y"]) for p in params.get("power_pins") or []]
     if not power:
         for net, ref, x, y in pins:
-            is_p = net in params["power_nets"] if params.get("power_nets") else bool(net and _POWER.search(str(net)))
+            is_p = is_power(net)
             comp = by_ref.get(ref) or {}
             px, py = comp.get("x") if x is None else x, comp.get("y") if y is None else y
             if is_p and not str(ref or "").startswith("C") and px is not None and py is not None:
@@ -41,6 +43,9 @@ def check(components, nets, params=None):
         ref, cx, cy = cap.get("refdes"), cap.get("x"), cap.get("y")
         if cx is None or cy is None:
             continue
+        known = cap_nets.get(ref)
+        if known and not params.get("decouple_caps") and not any(is_power(n) for n in known):
+            continue  # 反馈/耦合等非退耦电容，不判不报info
         cand = [p for p in power if not cap_nets.get(ref) or p[0] is None or p[0] in cap_nets[ref]]
         if not cand:
             alerts.append({"level": "info", "code": "DECOUPLE_NO_POWER_PIN",

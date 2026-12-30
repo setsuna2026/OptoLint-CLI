@@ -1,9 +1,5 @@
-"""规则: 光电二极管(PD)与运放间距检查(纯函数,无 IO)。
-PD: role/type/model/attrs 含 photodiode/光电二极管/PD 或 params["pd_refdes"];
-运放: 含 opamp/TIA/amplifier/运放或 params["opamp_refdes"],无标记回退 U*。
-配对优先同网络相连运放,否则最近。坐标 x/y,单位 params["coord_unit"]
-(mm 默认,可 mil/inch);上限 params["max_pd_opamp_dist_mm"](默认 10mm),
-超限 warning,坐标缺失 info。nets 为 dict 列表或 {网络名: dict}。"""
+"""规则: 光电二极管(PD)与运放间距检查(纯函数,无 IO)。PD/运放按关键词或
+params 列名识别,配对优先同网。nets: dict 列表或 {网名:[引脚]/dict}。"""
 import math, re
 
 _PD = re.compile(r"photodiode|photo[_-]?diode|光电二极管|\bPD\b", re.I)
@@ -15,6 +11,13 @@ def _text(comp):
     attrs = comp.get("attrs") or {}
     return " ".join(str(comp.get(k) or "") for k in ("role", "kind", "type", "model")) \
         + " " + " ".join(map(str, attrs.values()))
+
+
+def _nets(nets):
+    if not isinstance(nets, dict): return list(nets or [])
+    return [{"name": k, **v} if isinstance(v, dict) else
+            {"name": k, "pins": list(v) if isinstance(v, (list, tuple, set))
+             else [v] if v else []} for k, v in nets.items()]
 
 
 def _refs(net):
@@ -33,8 +36,7 @@ def _xy(comp, scale):
 
 def check(components, nets, params=None):
     params, comps = params or {}, list(components or [])
-    net_list = ([{"name": k, **(v or {})} for k, v in nets.items()]
-                if isinstance(nets, dict) else list(nets or []))
+    net_list = _nets(nets)
     pd_named = {str(r) for r in params.get("pd_refdes") or []}
     amp_named = {str(r) for r in params.get("opamp_refdes") or []}
     pds = [c for c in comps if c.get("refdes") in pd_named or _PD.search(_text(c))]

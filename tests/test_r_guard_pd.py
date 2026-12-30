@@ -53,3 +53,28 @@ def test_pd_dist_custom_limit_and_missing_coord():
     out = r_pd_dist.check(no_xy, NETS, {})
     assert [w["code"] for w in out] == ["PD_DIST_NO_COORD"]
     assert out[0]["level"] == "info"
+
+
+def test_nets_dict_format_both_rules():
+    nets = {"TIA_IN": ["D1.1", "U1.2"]}  # {网名:[引脚]} 不得崩溃
+    out = r_guard_ring.check(COMPS, nets, {})
+    assert [w["code"] for w in out] == ["NO_GUARD_RING"]
+    assert r_pd_dist.check(COMPS, nets, {}) == []  # 5mm 内
+    far = [COMPS[0], {**COMPS[1], "x": 30, "y": 40}]
+    out = r_pd_dist.check(far, nets, {})
+    assert [w["code"] for w in out] == ["PD_OPAMP_DIST_EXCEEDED"]
+    assert out[0]["net"] == "TIA_IN"
+    # {网名:dict} 旧字典形态仍兼容
+    nets2 = {"TIA_IN": {"pins": ["D1.1", "U1.2"], "guard_ring": True}}
+    assert r_guard_ring.check(COMPS, nets2, {}) == []
+
+
+def test_vref_net_no_guard_warning():
+    # VREF 连 PD+运放也不判高阻保护环,列表/字典两格式都豁免
+    assert r_guard_ring.check(COMPS, [{"name": "VREF",
+                                       "pins": ["D1.2", "U1.3"]}], {}) == []
+    assert r_guard_ring.check(COMPS, {"VREF_2V5": ["D1.2", "U1.3"]}, {}) == []
+    # params 显式列为高阻时仍判
+    out = r_guard_ring.check(COMPS, {"VREF": ["D1.2", "U1.3"]},
+                             {"high_z_nets": ["VREF"]})
+    assert [w["code"] for w in out] == ["NO_GUARD_RING"]

@@ -1,18 +1,17 @@
-"""规则: TIA 高阻节点保护环/铺铜挖空检查(纯函数,无 IO)。
-高阻判定(任一): params["high_z_nets"] 列名; 名含 TIA_IN/IN-/SUMMING/高阻/PD;
-或同网络连光电二极管与运放(U*)。保护证据: guard_ring/has_guard_ring=True、
-params["guard_ring_nets"] 列名、或 GUARD* 网络与之共用元件。铺铜未挖空:
-pour/copper_pour/has_pour=True 且 keepout/pour_keepout 非 True 且不在
-params["pour_keepout_nets"]。nets 元素为 dict,也可为 {网络名: dict}。"""
+"""规则: TIA 高阻节点保护环/铺铜挖空检查(纯函数,无 IO)。VREF 类参考电压网
+不判(显式列名除外)。nets: dict 列表或 {网名:[引脚]/dict}。"""
 import re
 
 _HI = re.compile(r"TIA[_-]?IN|IN[-_]|SUMMING|HIGH[_-]?Z|高阻|PD[_-]?IN|PHOTO", re.I)
 _PD = re.compile(r"photodiode|photo[_-]?diode|光电二极管|\bPD\b", re.I)
+_REF = re.compile(r"VREF|V[_-]?REF|REF[_-]?V|REFERENCE|基准|参考电压", re.I)
 
 
 def _nets(nets):
-    return ([{"name": k, **(v or {})} for k, v in nets.items()]
-            if isinstance(nets, dict) else list(nets or []))
+    if not isinstance(nets, dict): return list(nets or [])
+    return [{"name": k, **v} if isinstance(v, dict) else
+            {"name": k, "pins": list(v) if isinstance(v, (list, tuple, set))
+             else [v] if v else []} for k, v in nets.items()]
 
 
 def _name(net): return str(net.get("name") or net.get("net") or "")
@@ -56,7 +55,8 @@ def check(components, nets, params=None):
         refs |= {c.get("refdes") for c in comps if name in _pin_nets(c)}
         is_hi = name in hi_names or bool(_HI.search(name)) or (
             bool(refs & pd_refs) and any(r and r[0] in "Uu" for r in refs))
-        if not is_hi or "GUARD" in name.upper():
+        if not is_hi or "GUARD" in name.upper() or (
+                _REF.search(name) and name not in hi_names):
             continue
         has_guard = bool(net.get("guard_ring") or net.get("has_guard_ring")
                          or name in guard_names
