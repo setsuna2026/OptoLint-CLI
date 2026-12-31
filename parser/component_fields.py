@@ -40,6 +40,26 @@ def merge(comps, cid, payload, source, stats):
     comp["attrs"].update(decode_attrs(attrs or {}))
 
 
+def collect_device_tags(store, document, payload):
+    # DEVICE 定义 META 的分类 tags 是库件类别证据(如发光二极管/LED、光电二极管),
+    # 放置实例 attrs 常只有型号+Device uuid,类别只在定义里(WO-B99 Q5 正例板漏检)。
+    # 只收 tags:attributes/description 自由文本含封装别名/参数,噪声大不入证据。
+    uuid, tags = document.get("uuid"), payload.get("tags")
+    if isinstance(uuid, str) and uuid and isinstance(tags, list):
+        clean = [t.strip() for t in tags if isinstance(t, str) and t.strip()]
+        if clean: store[uuid] = clean
+
+
+def attach_device_tags(comps, store):
+    # 按 Device uuid(或 DeviceName.uuid)把类别 tags 挂回实例 attrs.DeviceTags,
+    # 供规则 part_text 读取;实例已有同名属性不覆盖。
+    for comp in comps:
+        attrs, name = comp["attrs"], comp["attrs"].get("DeviceName")
+        cands = [attrs.get("Device"), name.get("uuid") if isinstance(name, dict) else None]
+        tags = next((store[u] for u in cands if isinstance(u, str) and u in store), None)
+        if tags: attrs.setdefault("DeviceTags", "; ".join(tags))
+
+
 def part_model(comp, parts):
     pid, symbol = comp["partId"], comp["attrs"].get("Symbol")
     if isinstance(symbol, str) and (symbol, pid) in parts: return parts[symbol, pid]

@@ -3,11 +3,11 @@ import json, sys
 from pathlib import Path
 try:
     from .project_records import SOURCE_SUFFIXES, iter_records, parse_record_line, skip_record
-    from .component_fields import decode_attrs as _decode_attrs, merge as _merge, part_model, text
+    from .component_fields import attach_device_tags as _attach_tags, collect_device_tags as _collect_tags, decode_attrs as _decode_attrs, merge as _merge, part_model, text
     from .symbol_pins import attach_pin_names, collect_symbol_pin, pin_name_aliases, symbol_pin_names  # noqa: F401  pin_name_aliases 转供 lint
 except ImportError:
     from project_records import SOURCE_SUFFIXES, iter_records, parse_record_line, skip_record
-    from component_fields import decode_attrs as _decode_attrs, merge as _merge, part_model, text
+    from component_fields import attach_device_tags as _attach_tags, collect_device_tags as _collect_tags, decode_attrs as _decode_attrs, merge as _merge, part_model, text
     from symbol_pins import attach_pin_names, collect_symbol_pin, pin_name_aliases, symbol_pin_names  # noqa: F401
 REFDES_KEYS = ("Designator", "位号", "Reference", "RefDes")
 MODEL_KEYS = ("Manufacturer Part", "型号", "MPN", "DeviceName", "Value", "值")
@@ -16,7 +16,7 @@ MODEL_KEYS = ("Manufacturer Part", "型号", "MPN", "DeviceName", "Value", "值"
 def load_components(project_dir):
     root = Path(project_dir)
     if not root.is_dir(): raise FileNotFoundError(f"工程目录不存在: {root}")
-    comps, pending, parts, doc_types, pin_store = {}, [], {}, {}, {}
+    comps, pending, parts, doc_types, pin_store, device_tags = {}, [], {}, {}, {}, {}
     stats = dict(files=0, records=0, bad_lines=0, bad_attrs=0, orphan_attrs=0, bad_part_id=0, dropped_pad_net=0, skipped_records={})
     for head, payload, source, document in iter_records(root, stats):
         kind = head["type"]
@@ -26,6 +26,8 @@ def load_components(project_dir):
                 parts[symbol, head["id"]] = title
         elif kind == "ATTR" and document.get("docType") == "SYMBOL":
             collect_symbol_pin(pin_store, document, payload); skip_record(stats, kind)
+        elif kind == "META" and document.get("docType") == "DEVICE":
+            _collect_tags(device_tags, document, payload); skip_record(stats, kind)
         elif document.get("docType") in ("SYMBOL", "FOOTPRINT", "DEVICE"):
             skip_record(stats, kind)
         elif kind == "COMPONENT":
@@ -38,6 +40,7 @@ def load_components(project_dir):
         if type(pid) in (str, int) and pid in comps:
             comps[pid]["attrs"].update(_decode_attrs({key: value}))
         else: stats["orphan_attrs"] += 1
+    _attach_tags(comps.values(), device_tags)
     out = list(comps.values())
     for comp in out:
         comp["refdes"] = text(comp["attrs"], REFDES_KEYS)
