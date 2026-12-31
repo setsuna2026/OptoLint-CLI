@@ -2,7 +2,7 @@
 bulk≥1uF阈值放宽2倍;<1nF RF电容不判;连接器焊盘更近/模组/非IC锚点记skip不报FAR;已判距>0且有未知子项时发DECOUPLE_PARTIAL_JUDGED info部分判定,不整条skipped亦非全clean(WO-B53)。"""
 import math, re; from rules._inputs import component_list, items, mapping, names, net_list, net_pins, number
 from rules._decouple_caps import CONN as _CONN, cap_f as _cap_f, is_module as _is_module, power_pins as _power_pins, skip_list as _skips
-from rules._decouple_anchor import anchor_pins as _anchors, select_far as _select_far
+from rules._decouple_anchor import anchor_pins as _anchors, is_ic_anchor as _is_ic, select_far as _select_far
 _POWER = re.compile(r"(VCC|VDD|AVDD|DVDD|VBAT|VIN|3V3|5V|1V8|\+|(?<![A-Z0-9])(?:VBUS|VUSB|VSYS)(?:$|[_+\-/](?:\d|PWR|POWER|IN|OUT)|[0-9])|(?<![A-Z0-9])(?:\d+V\d*|V\d+V\d*)(?![A-Z0-9]))", re.I)
 
 
@@ -23,10 +23,10 @@ def check_with_state(components, nets, params=None):
             if ref and _CONN.match(str(ref)): conn_xy.setdefault(net, []).append((number(x), number(y)))
     power_nets, selected = names(params.get("power_nets")), names(params.get("decouple_caps"))
     def is_power(net): return net in power_nets if power_nets else bool(net and _POWER.search(net))
-    power = list(_power_pins(params.get("power_pins"))); power, non_ic = (power, []) if power else _anchors(pins, by_ref, is_power)
+    power = list(_power_pins(params.get("power_pins"))); explicit = bool(power); power, non_ic = (power, []) if power else _anchors(pins, by_ref, is_power)
     caps = [c for c in comps if c.get("refdes") in selected] if selected else [c for c in comps if re.match(r"C\d", str(c.get("refdes") or ""))]
     alerts, judged, ambig, rf, module, entries, cand_far = [], 0, [], [], [], [], []
-    non_u = sorted({str(ref) for net, ref, _, _ in pins if ref and is_power(net) and not re.match(r"(U|C)\d", str(ref))})
+    non_u = sorted({str(ref) for net, ref, _, _ in pins if ref and is_power(net) and not re.match(r"(U|C)\d", str(ref)) and (explicit or not _is_ic(ref, by_ref.get(ref)))})
     for cap in caps:
         ref, cx, cy = cap.get("refdes"), number(cap.get("x")), number(cap.get("y"))
         if cx is None or cy is None: continue
@@ -42,12 +42,14 @@ def check_with_state(components, nets, params=None):
         def _dist(p):
             qx, qy = cap_pin_xy.get((ref, p[0]), (cx, cy)); return math.hypot(qx - p[2], qy - p[3])  # 电容同网焊盘距锚点
         net, pref, px, py, kind = min(cand, key=_dist); dist = _dist((net, pref, px, py, kind))
-        qx, qy = cap_pin_xy.get((ref, net), (cx, cy))
-        if not selected and any(math.hypot(qx - x, qy - y) < dist for x, y in conn_xy.get(net, [])):
-            ambig.append(ref); judged -= 1; continue  # 连接器焊盘更近:可能服务入口,锚点归属不确定
-        if not selected and _is_module(by_ref.get(pref)):
-            module.append(ref); judged -= 1; continue  # 模组内部去耦未知,电源脚不代表负载点
         bulk = cap_f is not None and cap_f >= 1e-6; limit = 2 * max_d if bulk else max_d
+        # WO-B109:距最近锚点(含模组电源脚)阈内即判距通过,不因连接器更近/模组内部
+        # 去耦未知而整颗未判;仅远距时归属不确定才记未知(不据此报FAR)。
+        qx, qy = cap_pin_xy.get((ref, net), (cx, cy))
+        if not selected and dist > limit and any(math.hypot(qx - x, qy - y) < dist for x, y in conn_xy.get(net, [])):
+            ambig.append(ref); judged -= 1; continue  # 连接器焊盘更近:可能服务入口,锚点归属不确定
+        if not selected and dist > limit and _is_module(by_ref.get(pref)):
+            module.append(ref); judged -= 1; continue  # 模组内部去耦未知,电源脚不代表负载点
         entries += [(_dist(p), ref, limit, bulk, p) for p in cand if selected or not _is_module(by_ref.get(p[1]))]  # 模组锚点不参与服务判定
         if dist > limit: cand_far.append((dist, ref, limit, bulk, (net, pref, px, py, kind)))
     reported, redundant = _select_far(cand_far, entries, max_d)

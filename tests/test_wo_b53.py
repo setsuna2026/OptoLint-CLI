@@ -22,7 +22,7 @@ def _state(comps, nets):
 
 
 MODULE = ({"refdes": "U2", "x": 50, "y": 0, "model": "ESP32-C3-MINI-1-N4"},
-          {"refdes": "C3", "x": 51, "y": 0, "model": CAP})
+          {"refdes": "C3", "x": 60, "y": 0, "model": CAP})  # WO-B109后:远距模组仍未知,阈内改判通过
 
 
 def test_partial_module_unknown_surfaces_judged_pass():
@@ -51,7 +51,7 @@ def test_partial_connector_ambiguous_unknown():
 
 def test_all_unknown_still_skipped_no_partial():
     comps = [{"refdes": "U2", "x": 50, "y": 0, "model": "ESP32-C3-MINI-1-N4"},
-             {"refdes": "C3", "x": 51, "y": 0, "model": CAP}]
+             {"refdes": "C3", "x": 60, "y": 0, "model": CAP}]
     nets = [{"name": "VCC_3V3", "pins": [
         {"refdes": c["refdes"], "pin": "1", "x": c["x"], "y": c["y"]} for c in comps]}]
     alerts, skips = decouple(comps, nets)

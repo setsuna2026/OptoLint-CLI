@@ -3,10 +3,24 @@ import re
 from rules._inputs import number
 
 _PASSIVE = re.compile(r"\d+(?:\.\d+)?\s*(?:[unmµμ]H|[pnuµμ]F|Ω|ohm)\b|电感|inductor", re.I)
+# WO-B109:DeviceTags类别为IC的非U位号器件(如位号BQ/LM的电源管理芯片)也可作锚点;
+# 无类别标签不猜(esp32板tags=型号名),被动/连接器位号与类别一律排除。
+_IC_TAGS = re.compile(r"电源管理|Power Management|传感器|Sensors?|存储器|Memory|逻辑器件|Logic|通信接口|微控制器|Microcontrollers?|处理器|Processors?|放大器|Amplifiers?|模拟|Analog|数据转换|Converters?|驱动器|Drivers?|接口芯片|时钟|Clock", re.I)
+_NON_IC_TAGS = re.compile(r"连接器|Connectors?|电容|Capacitors?|电阻|Resistors?|电感|Inductors?|开关|Switches?|MOSFET|三极管|Transistors?|二极管|Diodes?|LED|天线|Antennas?|晶振|Oscillators?|保险丝|Fuses?|TVS|测试点|模块|Modules?", re.I)
+_PASSIVE_REF = re.compile(r"^(R|C|L|D|Q|J|CN|SW|TP|F|Y|RT|BAT|LED|ANT|FB|JP|BT)\d", re.I)
+
+
+def is_ic_anchor(ref, comp):
+    """U位号,或DeviceTags明示IC类别且非被动/连接器位号的器件。"""
+    if re.match(r"U\d", str(ref or "")):
+        return True
+    tags = str(((comp or {}).get("attrs") or {}).get("DeviceTags") or "")
+    return bool(tags and _IC_TAGS.search(tags) and not _NON_IC_TAGS.search(tags)
+                and not _PASSIVE_REF.match(str(ref or "")))
 
 
 def anchor_pins(pins, by_ref, is_power):
-    """同网 U 位号锚点:有焊盘坐标用电源引脚,否则器件中心。
+    """同网IC锚点(U位号,或DeviceTags明示IC类别的非U位号,WO-B109):有焊盘坐标用电源引脚,否则器件中心。
 
     U 位号误标被动器件(型号/值含电感/电容/电阻量值,如10uH电感)不作IC锚点,
     返回 (anchors, excluded_refs) 以便显式记skip。"""
@@ -14,7 +28,7 @@ def anchor_pins(pins, by_ref, is_power):
     for net, ref, x, y in pins:
         comp = by_ref.get(ref) or {}
         px, py = number(x, number(comp.get("x"))), number(y, number(comp.get("y")))
-        if is_power(net) and re.match(r"U\d", str(ref or "")) and px is not None and py is not None:
+        if is_power(net) and is_ic_anchor(ref, comp) and px is not None and py is not None:
             text = " ".join(v for v in (comp.get(k) for k in ("model", "value", "name")) if isinstance(v, str))
             if _PASSIVE.search(text):
                 if ref not in excluded: excluded.append(ref)

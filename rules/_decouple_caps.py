@@ -21,7 +21,7 @@ def _model_cap(text):
         m = re.search(r"([1-9][0-9])([0-7])[JKLM]\d{3}(?![0-9])", tok)
         if m:
             return int(m[1]) * 10 ** (int(m[2]) - 12)
-        cands = list(re.finditer(r"(?<=[A-Z])([1-9][0-9])([0-7])(?=[A-Z])", tok))
+        cands = list(re.finditer(r"(?<=[A-Z])([1-9][0-9])([0-7])(?=[A-Z]|$)", tok))  # 词尾容值码如CC0603KRX7R9BB104=100nF(WO-B109)
         for i, m in enumerate(cands):
             initial = re.fullmatch(r"[^0-9A-Za-z]*[A-Z]+", tok[:m.start()])
             if initial and (m[1] + m[2] in _SIZE3 or i + 1 < len(cands)):
