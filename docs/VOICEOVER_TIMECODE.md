@@ -94,7 +94,7 @@ bash scripts/demo_e2e.sh          # 预期 EXIT=0；冷启动总耗时 29.07s �
 
 | 稿中数字 | 出处 |
 |---|---|
-| 双自建板 score 80 / EXIT=1、score 99 / EXIT=0 | README 目标验收表「双自建真板签核」行（2026-12-31 实测） |
+| 双自建板 score 80 / EXIT=1、score 0/incomplete / EXIT=2（WO-ASTRA1 后口径） | README 目标验收表「双自建真板签核」行（2026-12-31 实测） |
 | 外部基准 10/10 板、49/49 sha256、第三方文件零入仓 | WO-B93 外部真板基准管线实跑（`scripts/run_external_benchmark.py`） |
 | 合成坏板 EXIT=2、error 7 / warning 4、共 11 条告警 | README「演示素材」与验收表（`samples/bad` 实测） |
 | 跨阻 Rf=10000Ω、Cf=1.777pF、f-3dB=11.62MHz、相位裕度 65.5° | README 验收表 CLI 计算行（Cin=10pF、GBW=100MHz、增益 10kΩ） |

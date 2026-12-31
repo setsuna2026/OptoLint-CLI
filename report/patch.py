@@ -37,6 +37,7 @@ def build_patch(warnings, components, project=None):  # 纯函数：不改入参
     for warn in warnings or []:
         if not isinstance(warn, dict): continue
         code, ref = str(warn.get("code") or "UNKNOWN"), warn.get("refdes")
+        if code == "SIGNOFF_INCOMPLETE": continue  # 全局未完成结论,非元件修正项
         if (key := (ref, code, str(warn.get("message") or ""))) in seen: continue
         seen.add(key)
         field, action = RULES.get(code, ("待人工确认", "按告警信息人工整改后复跑签核"))

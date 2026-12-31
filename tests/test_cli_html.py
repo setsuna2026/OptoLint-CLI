@@ -57,5 +57,6 @@ def test_html_export_without_warnings(tmp_path):
     dest = tmp_path / "pass.html"
     proc = subprocess.run([sys.executable, str(CLI), "lint", str(project), "--rules-dir", str(rules), "--html", str(dest)],
                           capture_output=True, text=True, timeout=30)
-    assert proc.returncode == 0 and json.loads(proc.stdout)["warnings"] == []
-    assert "无告警，签核通过" in dest.read_text(encoding="utf-8")
+    out = json.loads(proc.stdout)  # WO-ASTRA1:空工程+零规则=incomplete EXIT2,HTML不得写通过
+    assert proc.returncode == 2 and out["conclusion"]["status"] == "incomplete" and out["conclusion"]["score"] == 0
+    assert "签核通过" not in dest.read_text(encoding="utf-8")

@@ -5,15 +5,17 @@
 及 skill/manifest.json 版本 0.2.0 对齐）：确定性核心与合成基准已跑通；
 真实嘉立创 EDA 桌面端 `.eprj3` 样本字段对齐仍在进行，尚未宣称真实工程兼容。
 下方 v0.1 为历史条目。
-现状（2026-12-31）：≥87 commit（截至 c65a53a），570 passed、1 skipped。
+现状（2026-12-31）：581 passed、1 skipped（WO-ASTRA1 后实测）。
 
 ## 未发布 — v0.2 后续（tag `v0.2` 已钉 af97549；2026-12-31）
 
-现状统一口径：≥87 commit（截至 c65a53a），`pytest tests/ -q` 570 passed、1 skipped（2026-12-31 实测）。
+现状统一口径：`pytest tests/ -q` 581 passed、1 skipped（2026-12-31 WO-ASTRA1 后实测）。
 
 ### 新增
 
-- WO-B93/B94/B104/B108：外部 10 板零再分发基准（10/10 跑通、49/49 sha256 一致、第三方工程文件不入仓）；第三方 MIT 2 板合规入仓 `samples/third_party/`（RoboLink Matrix64Refined、temperature_survey，许可见 `THIRD_PARTY_LICENSES.md`，lint EXIT=0 但 8/8 skipped，skipped≠clean）；配音时间轴稿 `docs/VOICEOVER_TIMECODE.md` 175s 已备（未录音未发布）；HG1/HG4/HG5 未关，不宣称 FP≤15% 已证；README/docs 现状数字同步至 570 passed、1 skipped。
+- WO-ASTRA1（假通过 P0）：空工程/零规则/全 skipped/零 clean 规则不得 EXIT=0 满分 pass——结论改 `incomplete`、score=0、EXIT=2，新增 `SIGNOFF_INCOMPLETE` 告警；HTML 无 status=pass 不得写「签核通过」；normal_ldo_demo 与第三方 MIT 2 板由原 EXIT=0 改 incomplete（skipped≠clean）；已有 error/warning 仍走 fail/warn 不被覆盖。581 passed、1 skipped。
+
+- WO-B93/B94/B104/B108：外部 10 板零再分发基准（10/10 跑通、49/49 sha256 一致、第三方工程文件不入仓）；第三方 MIT 2 板合规入仓 `samples/third_party/`（RoboLink Matrix64Refined、temperature_survey，许可见 `THIRD_PARTY_LICENSES.md`，lint EXIT=2/incomplete（WO-ASTRA1 后）但 8/8 skipped，skipped≠clean）；配音时间轴稿 `docs/VOICEOVER_TIMECODE.md` 175s 已备（未录音未发布）；HG1/HG4/HG5 未关，不宣称 FP≤15% 已证；README/docs 现状数字同步至 581 passed、1 skipped。
 
 - WO-B71/B75：备选 4 板残留 FP（KeyBoard C35，轨电容锚点归属错）已修复——单颗 bulk 在阈内已服务且候选距锚>2 倍阈值时抑制记 `DECOUPLE_REDUNDANT_SUPPRESSED` skipped（skipped≠clean，单 bulk 无高频去耦覆盖缺口仍在）；FP 五集现口径：金标样本内 TP7/FP0、Q6–Q8 修复后 TP3/FP0/不可判 1、备选 4 板修复后样本内 TP7/FP0（初测 TP7/FP1=12.5%、分母 8）、R1–R5 修复后 TP9/FP0、备选 6 板修复后 TP10/FP0；修复后均为调参后样本内小样本，不外推、不宣称 FP≤15% 已证；全仓当时 547 个通过、1 跳过（现口径见上方现状统一口径）。
 

@@ -38,7 +38,7 @@ def test_lint_project_json_exit_by_status(tmp_path, level, status, code):
     warn = "[]" if level is None else f'[{{"level": "{level}", "code": "FAKE_RULE", "message": "假告警"}}]'
     (rules / "r_fake.py").write_text(f"def check(components, nets, params):\n    return {warn}\n")
     proj = tmp_path / "project.json"
-    proj.write_text(json.dumps({"components": [], "nets": [], "params": {}}))
+    proj.write_text(json.dumps({"components": [{"refdes": "U1"}], "nets": [], "params": {}}))  # WO-ASTRA1:空工程不得pass,正例须非空
     p = run("lint", str(proj), "--rules-dir", str(rules))
     assert p.returncode == code, p.stderr
     out = json.loads(p.stdout)
@@ -47,7 +47,7 @@ def test_lint_project_json_exit_by_status(tmp_path, level, status, code):
 def test_lint_project_dir_real_rules():
     p = run("lint", str(CLI.parents[1] / "samples" / "synth_tia"))
     out = json.loads(p.stdout)
-    assert p.returncode == {"pass": 0, "warn": 1, "fail": 2}[out["conclusion"]["status"]]
+    assert p.returncode == {"pass": 0, "warn": 1, "fail": 2, "incomplete": 2}[out["conclusion"]["status"]]
     assert {x["name"]: x["value"] for x in out["parameters"]}["components"] == 3
 def test_lint_bad_path_structured_error():
     p = run("lint", "some/nonexistent/project.json"); assert p.returncode == 3

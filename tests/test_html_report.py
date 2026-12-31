@@ -34,7 +34,8 @@ def test_no_external_resources_and_escaping():
     assert "<style>" in html  # CSS 内联
 
 
-def test_empty_warnings_passes():
+def test_empty_warnings_not_pass_without_status():  # WO-ASTRA1:无status不得写签核通过
     html = render_html([], [], title="空板 <b>报告</b>")
-    assert "无告警，签核通过" in html and "共 0 条告警" in html
+    assert "签核通过" not in html and "签核未完成" in html and "共 0 条告警" in html
+    assert "无告警，签核通过" in render_html(COMPS, [], status="pass")
     assert "<svg" in html and "&lt;b&gt;" in html

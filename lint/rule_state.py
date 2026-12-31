@@ -29,3 +29,13 @@ def entry(name, findings, skips, coverage):
     state = "triggered" if findings else "skipped" if clean else "clean"
     return {"rule": name, "state": state, "findings": findings, "skipped": clean,
             "skip_reasons": [s["reason"] for s in clean], "coverage": coverage}
+
+
+def incomplete_gate(n_components, n_rules, tri):
+    """WO-ASTRA1假通过P0:pass须工程非空+规则非零+至少1条真clean,否则incomplete。"""
+    why = [t for t, bad in (("空工程(0器件)", not n_components), ("零规则", not n_rules),
+           ("全skipped", bool(n_rules) and tri["skipped"] == n_rules),
+           ("零clean规则", bool(n_rules) and not tri["clean"])) if bad]
+    warn = {"level": "warning", "code": "SIGNOFF_INCOMPLETE",
+            "message": "签核未完成:" + "/".join(why) + ";skipped≠clean,不得以pass/满分解读"} if why else None
+    return why, warn

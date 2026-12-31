@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""OptoLint统一CLI。calc计算参数；lint输出报告JSON及可选--svg/--html/--patch，exit按pass0/warn1/fail2，坏输入3；inspect-schema只读探测工程字段，输出JSON。"""
+"""OptoLint统一CLI。calc计算参数；lint输出报告JSON及可选--svg/--html/--patch，exit按pass0/warn1/fail或incomplete2，坏输入3；inspect-schema只读探测工程字段，输出JSON。"""
 import argparse, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -7,14 +7,14 @@ from cli.calc import clean, emit, run_calc  # noqa: E402
 from cli.project_load import load_project; from lint.runner import run_normalized  # noqa: E402
 from report.patch import write_patch; from report.svg_overlay import render_svg  # noqa: E402
 from report.html_report import render_html; from parser.schema_probe import inspect_schema  # noqa: E402
-STATUS_EXIT = {"pass": 0, "warn": 1, "fail": 2}
+STATUS_EXIT = {"pass": 0, "warn": 1, "fail": 2, "incomplete": 2}
 def run_lint_cmd(path, rules_dir=None, svg=None, patch=None, params=None, html=None):
     try:
         project = load_project(path, params)
         report = run_normalized(project, rules_dir=rules_dir)
         comps = project["components"]
         if svg: Path(svg).write_text(render_svg(comps, report["warnings"]), encoding="utf-8")
-        if html: Path(html).write_text(render_html(comps, report["warnings"]), encoding="utf-8")
+        if html: Path(html).write_text(render_html(comps, report["warnings"], status=report["conclusion"]["status"]), encoding="utf-8")
         if patch: write_patch(report["warnings"], comps, patch, project=str(path))
     except (OSError, ValueError, TypeError) as exc:
         return emit({"ok": False, "error": {"code": "INVALID_INPUT", "message": str(exc)}}, 3)

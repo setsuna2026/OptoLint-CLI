@@ -39,7 +39,7 @@ def _row(warn):
     return f'<tr class="{level}">{tds}</tr>'
 
 
-def render_html(components, warnings, board=None, title="OptoLint 签核报告"):
+def render_html(components, warnings, board=None, title="OptoLint 签核报告", status=None):
     """components/warnings 为 list[dict]；返回完整单文件 HTML 字符串。"""
     warns = list(warnings or [])
     counts = {k: sum(1 for w in warns if w.get("level") == k) for k in COLORS}
@@ -51,7 +51,7 @@ def render_html(components, warnings, board=None, title="OptoLint 签核报告")
                  "<th>网络</th><th>坐标</th><th>说明</th></tr></thead>"
                  f"<tbody>\n{rows}\n</tbody></table>")
     else:
-        table = "<p>无告警，签核通过。</p>"
+        table = "<p>无告警，签核通过。</p>" if status == "pass" else "<p>无告警，但签核未完成（incomplete），不得视为通过。</p>"
     svg = render_svg(components, warns, board=board, title=title)
     return ("<!DOCTYPE html>\n<html lang=\"zh-CN\"><head><meta charset=\"utf-8\">"
             f"<title>{escape(str(title))}</title><style>{CSS}</style></head>"

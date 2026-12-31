@@ -39,11 +39,12 @@ def test_crash_and_load_error_isolated(tmp_path):
     assert any("r_boom" in w["message"] and "炸了" in w["message"] for w in rep["warnings"])
     assert rep["conclusion"]["status"] == "fail" and rep["conclusion"]["score"] == 35
 
-def test_empty_rules_pass_and_bad_fields_cleaned(tmp_path):
+def test_empty_rules_incomplete_and_bad_fields_cleaned(tmp_path):  # WO-ASTRA1:空工程+零规则不得pass满分
     rep = run_lint({"components": []}, rules_dir=_rules(tmp_path, {}))
-    assert rep["conclusion"] == {"status": "pass", "score": 100,
-                                 "summary": "共跑 0 条规则：error 0、warning 0、info 0。"}
-    assert rep["warnings"] == [] and len(rep["parameters"]) >= 1  # schema minItems=1
+    assert rep["conclusion"]["status"] == "incomplete" and rep["conclusion"]["score"] == 0
+    assert "签核未完成" in rep["conclusion"]["summary"]
+    assert [w["code"] for w in rep["warnings"]] == ["SIGNOFF_INCOMPLETE"]
+    assert len(rep["parameters"]) >= 1  # schema minItems=1
     d2 = tmp_path / "r2"; d2.mkdir()
     (d2 / "r_x.py").write_text(
         "def check(p): return [{'level':'fatal','code':'bad code!','message':'x',"
