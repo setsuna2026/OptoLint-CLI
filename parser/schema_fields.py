@@ -15,7 +15,7 @@ COORD_FIELDS = {"x", "y", "x_mm", "y_mm", "x1", "y1", "x2", "y2", "startX", "sta
 GEOMETRY_FIELDS = NET_NAMES | POINT_FIELDS | COORD_FIELDS | {"layerId", "name"}
 PAYLOAD_FIELDS = {
     "DOCHEAD": {"docType", "name"},
-    "COMPONENT": {"partId", "x", "y", "rotation", "attrs"},
+    "COMPONENT": {"partId", "x", "y", "rotation", "layerId", "attrs"},
     "ATTR": {"parentId", "key", "value"},
     "PAD_NET": NET_FIELDS | {"name"},
     "NET": NET_NAMES | {"name", "length_mm"},

@@ -26,12 +26,13 @@ def merge(comps, cid, payload, source, stats):
     attrs = payload.get("attrs")
     if attrs is not None and not isinstance(attrs, dict): stats["bad_attrs"] += 1; attrs = {}
     comp = comps.setdefault(cid, {"id": cid, "partId": None, "x": None, "y": None,
-                                 "rotation": None, "attrs": {}, "source_file": source})
+                                 "rotation": None, "layerId": None,
+                                 "attrs": {}, "source_file": source})
     pid = payload.get("partId")
     if isinstance(pid, str) and pid: comp["partId"] = pid
     elif pid is not None: stats["bad_part_id"] = stats.get("bad_part_id", 0) + 1
     prefer = source.lower().endswith(".epcb2") or not comp["source_file"].lower().endswith(".epcb2")
-    for field in ("x", "y", "rotation"):
+    for field in ("x", "y", "rotation", "layerId"):
         value = payload.get(field)
         if field == "rotation" and value is None: value = payload.get("angle")
         value = number(value)
