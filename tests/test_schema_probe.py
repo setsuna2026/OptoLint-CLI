@@ -13,7 +13,7 @@ def record(kind, payload, **header):
 
 def test_synthetic_sample_counts_and_missing_units():
     out = inspect_schema(ROOT / "samples/synth_tia")
-    assert out["stats"] == {"files": 1, "lines": 22, "records": 21, "bad_lines": 1, "blank_lines": 0, "bad_attrs": 0}
+    assert out["stats"] == {"files": 1, "lines": 22, "records": 21, "bad_lines": 1, "blank_lines": 0, "bad_attrs": 0, "tombstone_records": 0}
     assert out["record_types"]["COMPONENT"] == out["attribute_keys"]["Designator"] == 3
     assert out["field_keys"]["COMPONENT"]["payload"]["x"] == 3
     assert out["document_types"] == {"SCH_PAGE": 1}

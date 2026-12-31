@@ -34,6 +34,9 @@ def _file_sources(path, name):
             with ZipFile(path) as archive:
                 members = sorted((m for m in archive.infolist() if not m.is_dir()
                                   and Path(m.filename).suffix.lower() in SUFFIXES), key=lambda m: m.filename)
+                # WO-B100:有记录文件时 .eprj3 只是工程索引(JSON元数据),非记录源,不计坏行
+                if any(Path(m.filename).suffix.lower() in SOURCE_SUFFIXES for m in members):
+                    members = [m for m in members if Path(m.filename).suffix.lower() in SOURCE_SUFFIXES]
                 if not members:
                     raise ValueError("ZIP工程中未找到.eprj3/.esch2/.epcb2/.epan2记录文件")
                 for member in members:
@@ -49,8 +52,11 @@ def _file_sources(path, name):
 def source_lines(path):
     root = Path(path)
     if root.is_dir():
-        for item in sorted(root.rglob("*")):
-            if item.is_file() and item.suffix.lower() in SUFFIXES:
-                yield from _file_sources(item, item.relative_to(root).as_posix())
+        items = [i for i in sorted(root.rglob("*")) if i.is_file() and i.suffix.lower() in SUFFIXES]
+        # WO-B100:同ZIP口径;非ZIP的.eprj3索引在有记录文件时跳过(ZIP容器仍展开)
+        if any(i.suffix.lower() in SOURCE_SUFFIXES for i in items):
+            items = [i for i in items if i.suffix.lower() in SOURCE_SUFFIXES or is_zipfile(i)]
+        for item in items:
+            yield from _file_sources(item, item.relative_to(root).as_posix())
     else:
         yield from _file_sources(root, root.name)
