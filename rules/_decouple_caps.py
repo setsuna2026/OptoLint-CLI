@@ -12,8 +12,15 @@ _SIZE3 = {"105", "107", "155", "168", "188", "212", "219", "316", "325", "432", 
 
 
 def _model_cap(text):
-    """型号三位码容值;跳过 token 开头字母前缀后的尺寸段,取其后真容值码。"""
+    """型号三位码容值;跳过 token 开头字母前缀后的尺寸段,取其后真容值码。
+
+    容值码+容差字母+三位电压码(如105K500/475M250)优先:介质段以数字
+    结尾时(R5/X5R)真容值码前置数字、旧候选正则漏检,反把电压码500
+    误读50pF令1uF bulk被当RF跳过(WO-B103 Q4 C95)。"""
     for tok in text.split():
+        m = re.search(r"([1-9][0-9])([0-7])[JKLM]\d{3}(?![0-9])", tok)
+        if m:
+            return int(m[1]) * 10 ** (int(m[2]) - 12)
         cands = list(re.finditer(r"(?<=[A-Z])([1-9][0-9])([0-7])(?=[A-Z])", tok))
         for i, m in enumerate(cands):
             initial = re.fullmatch(r"[^0-9A-Za-z]*[A-Z]+", tok[:m.start()])
